@@ -1,0 +1,50 @@
+@extends('layouts.app')
+
+@section('title', 'Notifikasi — Literasi Ceria')
+
+@section('content')
+  <div class="lc-topbar">
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <a href="{{ route('home') }}" class="lc-back-btn">‹ Kembali</a>
+      <div>
+        <h1 style="font-size: 1.9rem;">🔔 Pemberitahuan</h1>
+        <p style="color: var(--ink-muted); font-size: 0.92rem;">Tugas baru, pengingat guru, dan pencapaian belajar.</p>
+      </div>
+    </div>
+
+    @if ($progress['unread_notifications'] > 0)
+      <form method="POST" action="{{ route('notifikasi.read_all') }}">
+        @csrf
+        <button type="submit" class="lc-btn lc-btn-outline lc-btn-sm">✓ Tandai Semua Dibaca</button>
+      </form>
+    @endif
+  </div>
+
+  @if ($notifications->isEmpty())
+    <div class="lc-card" style="text-align: center; padding: 36px;">
+      <h3>Belum ada pemberitahuan</h3>
+      <p style="color: var(--ink-muted); margin-top: 6px;">Semua tugas dan pengingat dari guru akan muncul di sini.</p>
+    </div>
+  @else
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      @foreach ($notifications as $notif)
+        <article class="notif-item {{ $notif->is_read ? '' : 'is-unread' }}">
+          <div>
+            <div style="font-family: var(--font-display); font-size: 1.15rem;">{{ $notif->title }}</div>
+            <p style="font-size: 0.92rem; color: var(--ink-muted); margin-top: 2px;">{{ $notif->message }}</p>
+            <div style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 4px;">
+              {{ $notif->created_at?->diffForHumans() }} · {{ $notif->is_read ? 'Sudah dibaca' : 'Baru' }}
+            </div>
+          </div>
+
+          @if (! $notif->is_read)
+            <form method="POST" action="{{ route('notifikasi.read', $notif) }}">
+              @csrf
+              <button type="submit" class="lc-btn lc-btn-teal lc-btn-sm">Tandai Dibaca</button>
+            </form>
+          @endif
+        </article>
+      @endforeach
+    </div>
+  @endif
+@endsection

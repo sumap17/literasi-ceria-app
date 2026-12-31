@@ -1,0 +1,1190 @@
+/* ==========================================================================
+   Literasi Ceria — Stylesheet Persis Tata Letak Mockup Figma (LC 11 & LC 12)
+   Sidebar Kiri #2F7F7F • Kanvas Krem #FFF4E0 • Pil #5AA5A5 • 3 Kartu Flat
+   Responsif Laptop (1440px), Tablet, dan Smartphone Android
+   ========================================================================== */
+
+:root {
+  --bg-cream: #FFF4E0;
+  --surface: #FFFFFF;
+
+  --teal-hero: #559A9F;
+  --teal: #5AA5A5;
+  --teal-deep: #2F7F7F;
+  --teal-border: #CFE3E3;
+  --teal-soft: #EAF5F5;
+
+  --navy: #2B4A8C;
+  --navy-hover: #213B73;
+
+  --yellow: #FFD166;
+  --yellow-soft: #FFF8DF;
+  --red: #E0474D;
+  --red-soft: #FCEBEB;
+  --sand-track: #E5DBC9;
+  --green: #248F5C;
+
+  --ink: #243447;
+  --ink-muted: #6B7885;
+
+  --font-display: 'Baloo 2', 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--ink);
+  background-color: var(--bg-cream);
+  min-height: 100vh;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0;
+  color: var(--ink);
+}
+
+p {
+  margin: 0;
+}
+
+/* ---------- Shell Utama: Sidebar Kiri #2F7F7F + Konten #FFF4E0 (LC 11 & LC 12) ---------- */
+.lc-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+.lc-sidebar {
+  background-color: var(--teal-deep);
+  padding: 28px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.lc-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-bottom: 24px;
+}
+
+.lc-brand-icon {
+  width: 46px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.lc-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.lc-brand-main {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 0.92;
+  color: #FFFFFF;
+}
+
+.lc-brand-sub {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.38em;
+  color: var(--yellow);
+  margin-top: 3px;
+}
+
+.lc-side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lc-side-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border-radius: 14px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 1.08rem;
+  color: #FFFFFF;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lc-side-link:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.lc-side-link.is-active {
+  background: #FFFFFF;
+  color: var(--teal-deep);
+}
+
+.lc-side-bottom {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.16);
+}
+
+.lc-side-guru {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.95rem;
+  transition: background-color 0.15s ease;
+}
+
+.lc-side-guru:hover {
+  background: #F8C44D;
+}
+
+/* ---------- Area Konten Utama (#FFF4E0, LC 11 & LC 12) ---------- */
+.lc-content {
+  padding: 32px 52px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Bagian Atas (Sapaan + Lonceng + Bintang) */
+.lc-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.lc-greeting h1 {
+  font-size: clamp(2rem, 3vw, 2.4rem);
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.lc-greeting p {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.lc-top-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.lc-bell-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid var(--teal-border);
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+}
+
+.lc-star-pill {
+  background: var(--yellow);
+  color: var(--ink);
+  padding: 10px 20px;
+  border-radius: 26px;
+  font-weight: 800;
+  font-size: 1.12rem;
+  white-space: nowrap;
+}
+
+/* Pil Mode Kelas & Mode Bebas (Exact LC 11 & LC 12) */
+.lc-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lc-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 28px;
+  border-radius: 26px;
+  border: 2.5px solid var(--teal);
+  background: #FFFFFF;
+  color: var(--teal-deep);
+  font-size: 1.05rem;
+  font-weight: 800;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lc-mode-pill:hover {
+  background: var(--teal-soft);
+}
+
+.lc-mode-pill.is-active {
+  background: var(--teal);
+  color: #FFFFFF;
+}
+
+/* Dua Kolom (Kiri fleksibel + Kanan 300px seperti LC 11 & LC 12) */
+.lc-two-col {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 24px;
+  align-items: start;
+}
+
+.lc-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.lc-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Kartu Putih Border #CFE3E3 (Exact LC 11) */
+.lc-card {
+  background: #FFFFFF;
+  border: 2px solid var(--teal-border);
+  border-radius: 20px;
+  padding: 18px 22px;
+}
+
+.lc-card-meta {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.lc-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.lc-card-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.65rem;
+  color: var(--ink);
+}
+
+.lc-card-right {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+
+.lc-progress-bar {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--sand-track);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.lc-progress-fill {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--yellow);
+}
+
+/* Pilihan Kelas 1–6 Ringkas dalam Kartu Mode Kelas */
+.grade-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+
+.grade-pill {
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: var(--bg-cream);
+  border: 2px solid var(--teal-border);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--teal-deep);
+}
+
+/* 3 Kartu Modul Flat Rata Kiri (Exact LC 11 & LC 12 Colors & Spacing) */
+.lc-modules-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.lc-mod-card {
+  border-radius: 22px;
+  padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  transition: transform 0.14s ease, opacity 0.15s ease;
+}
+
+.lc-mod-card:hover {
+  transform: translateY(-3px);
+}
+
+.lc-mod-card--read {
+  background: var(--red);
+  color: #FFFFFF;
+}
+
+.lc-mod-card--write {
+  background: var(--teal-deep);
+  color: #FFFFFF;
+}
+
+.lc-mod-card--game {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.lc-mod-card h2 {
+  font-size: 1.32rem;
+  color: inherit;
+  line-height: 1.25;
+}
+
+.lc-mod-card p {
+  font-size: 0.94rem;
+  font-weight: 800;
+  opacity: 0.95;
+}
+
+/* Misi Hari Ini Card (Right Column) */
+.lc-misi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.lc-misi-head h2 {
+  font-size: 1.35rem;
+}
+
+.lc-misi-sub {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+/* ---------- Halaman Sub-Menu (Simpel, Flat, Konsisten Figma) ---------- */
+.lc-back-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lc-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 26px;
+  background: #FFFFFF;
+  border: 2px solid var(--teal-border);
+  color: var(--teal-deep);
+  font-weight: 800;
+  font-size: 0.96rem;
+}
+
+.lc-back-btn:hover {
+  border-color: var(--teal);
+}
+
+.lc-sub-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.lc-sub-tiles--2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.lc-sub-tile {
+  background: var(--bg-cream);
+  border: 2px solid var(--teal-border);
+  border-radius: 18px;
+  padding: 18px 14px;
+  text-align: center;
+}
+
+.lc-sub-tile-big {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--teal-deep);
+  line-height: 1.1;
+}
+
+.lc-sub-tile-label {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-top: 4px;
+}
+
+/* Kanvas Menulis Preview (Sesuai 3-Menulis) */
+.menulis-canvas-card {
+  background: #FFFFFF;
+  border: 2.5px dashed var(--teal);
+  border-radius: 22px;
+  padding: 36px 20px;
+  text-align: center;
+  margin: 14px 0;
+}
+
+.menulis-letter-guide {
+  font-family: var(--font-display);
+  font-size: 5.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(47, 127, 127, 0.28);
+}
+
+.menulis-btn-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-width: 360px;
+  margin: 14px auto 0;
+}
+
+.lc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 11px 20px;
+  border-radius: 16px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 1rem;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.lc-btn-navy {
+  background: var(--navy);
+  color: #FFFFFF;
+}
+
+.lc-btn-navy:hover {
+  background: var(--navy-hover);
+}
+
+.lc-btn-outline {
+  background: #FFFFFF;
+  border-color: var(--teal);
+  color: var(--teal-deep);
+}
+
+.lc-btn-block {
+  width: 100%;
+  min-height: 52px;
+}
+
+.lc-badge-note {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  border: 1.5px solid var(--teal-border);
+  color: var(--teal-deep);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+/* ---------- Halaman Login Guru (Exact LC 03 Split 2 Kolom) ---------- */
+.lc-login-split {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(340px, 44%) 1fr;
+}
+
+.lc-login-brand {
+  background: var(--teal-hero);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 36px;
+  gap: 16px;
+}
+
+.lc-login-brand img {
+  width: 220px;
+}
+
+.lc-login-brand p {
+  max-width: 340px;
+  font-size: 1.05rem;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.lc-login-area {
+  background: var(--bg-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 24px;
+}
+
+.lc-login-card {
+  width: min(100%, 480px);
+  background: #FFFFFF;
+  border: 2px solid var(--teal-border);
+  border-radius: 28px;
+  padding: 34px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lc-login-card h1 {
+  font-size: 2rem;
+}
+
+.lc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lc-field label {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.lc-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  border: 2px solid var(--navy);
+  font: inherit;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.lc-alert-error {
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--red-soft);
+  border: 2px solid var(--red);
+  font-size: 0.9rem;
+}
+
+.sys-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.sys-card {
+  background: var(--bg-cream);
+  border: 2px solid var(--teal-border);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+/* ---------- Responsif Tablet & Smartphone Android ---------- */
+@media (max-width: 1060px) {
+  .lc-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .lc-content {
+    padding: 24px 24px 36px;
+  }
+}
+
+@media (max-width: 820px) {
+  .lc-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .lc-sidebar {
+    position: static;
+    height: auto;
+    padding: 14px 16px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .lc-brand {
+    padding-bottom: 0;
+  }
+
+  .lc-side-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .lc-side-link {
+    padding: 8px 13px;
+    font-size: 0.92rem;
+  }
+
+  .lc-side-bottom {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .lc-modules-grid,
+  .lc-sub-tiles,
+  .lc-login-split {
+    grid-template-columns: 1fr;
+  }
+
+  .sys-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .lc-content {
+    padding: 18px 16px 28px;
+  }
+
+  .lc-sub-tiles--2 {
+    grid-template-columns: 1fr;
+  }
+
+  .lc-login-card {
+    padding: 24px 20px;
+  }
+}
+
+
+/* ---------- Gaya Tambahan Sesi 11 & 12 (Dinamis, Filter, Kanvas, Game, Laporan, Notifikasi) ---------- */
+.lc-bell-btn {
+  position: relative;
+  transition: border-color 0.15s ease, transform 0.14s ease;
+}
+
+.lc-bell-btn:hover {
+  border-color: var(--teal);
+  transform: translateY(-1px);
+}
+
+.lc-bell-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--bg-cream);
+}
+
+.lc-alert-warn {
+  background: var(--red-soft);
+  border: 2px solid var(--red);
+  border-radius: 20px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lc-alert-success {
+  background: #E8F8F0;
+  border: 2px solid var(--green);
+  border-radius: 18px;
+  padding: 13px 18px;
+  color: #165B39;
+  font-size: 0.94rem;
+}
+
+.grade-pill {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.grade-pill:hover {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.grade-pill.is-active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #FFFFFF;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 2px solid var(--teal-border);
+  border-radius: 20px;
+  padding: 14px 18px;
+}
+
+.filter-input,
+.filter-select {
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--teal-border);
+  background: var(--bg-cream);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: var(--navy);
+  background: #FFFFFF;
+}
+
+/* Kartu Membaca & Mendengar */
+.phonics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 16px;
+}
+
+.phonics-card {
+  background: #FFFFFF;
+  border: 2px solid var(--teal-border);
+  border-radius: 22px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.phonics-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.phonics-letter-box {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--red);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.phonics-word {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.phonics-hint {
+  font-size: 0.85rem;
+  color: var(--teal-deep);
+}
+
+.phonics-sentence {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  background: var(--bg-cream);
+  padding: 9px 12px;
+  border-radius: 12px;
+}
+
+.phonics-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.lc-btn-sm {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 0.86rem;
+  border-radius: 12px;
+}
+
+.lc-btn-teal {
+  background: var(--teal);
+  color: #FFFFFF;
+}
+
+.lc-btn-teal:hover {
+  background: var(--teal-deep);
+}
+
+.lc-btn-yellow {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.lc-btn-red {
+  background: var(--red);
+  color: #FFFFFF;
+}
+
+/* Feedback Banner Hebat! / Sedikit lagi! */
+.feedback-toast {
+  display: none;
+  padding: 16px 20px;
+  border-radius: 20px;
+  border: 2.5px solid var(--teal);
+  background: #E8F8F0;
+  color: var(--ink);
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.feedback-toast.is-show {
+  display: flex;
+}
+
+.feedback-toast.is-retry {
+  background: var(--yellow-soft);
+  border-color: var(--yellow);
+}
+
+/* Kanvas Menulis Interaktif (3-Menulis) */
+.canvas-stage {
+  position: relative;
+  max-width: 440px;
+  margin: 14px auto;
+  border-radius: 24px;
+  border: 3px dashed var(--teal);
+  background: #FFFFFF;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.canvas-guide-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 11rem;
+  font-weight: 800;
+  color: rgba(47, 127, 127, 0.16);
+  pointer-events: none;
+  user-select: none;
+}
+
+#writing-canvas {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 290px;
+  display: block;
+  cursor: crosshair;
+}
+
+.az-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.az-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--bg-cream);
+  border: 2px solid var(--teal-border);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+}
+
+.az-btn.is-active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #FFFFFF;
+}
+
+/* Mini-Games Arena */
+.game-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.game-tab-btn {
+  padding: 10px 18px;
+  border-radius: 20px;
+  border: 2.5px solid var(--teal);
+  background: #FFFFFF;
+  color: var(--teal-deep);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.98rem;
+  cursor: pointer;
+}
+
+.game-tab-btn.is-active {
+  background: var(--teal);
+  color: #FFFFFF;
+}
+
+.game-arena {
+  background: #FFFFFF;
+  border: 2px solid var(--teal-border);
+  border-radius: 24px;
+  padding: 26px;
+  text-align: center;
+}
+
+.game-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.game-opt-btn {
+  min-width: 72px;
+  min-height: 68px;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: var(--bg-cream);
+  border: 2.5px solid var(--teal-border);
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.game-opt-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.game-opt-btn.is-selected {
+  background: var(--yellow);
+  border-color: var(--navy);
+}
+
+.game-opt-btn.is-matched {
+  background: #E8F8F0;
+  border-color: var(--green);
+  color: var(--green);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* Grafik Mingguan Laporan (LC 45) */
+.report-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.report-kpi-box {
+  background: #FFFFFF;
+  border: 2px solid var(--teal-border);
+  border-radius: 20px;
+  padding: 18px;
+}
+
+.report-kpi-num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.weekly-chart {
+  height: 170px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  align-items: end;
+  padding: 16px 6px 4px;
+  border-bottom: 2px solid var(--teal-border);
+}
+
+.weekly-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+}
+
+.weekly-bar {
+  width: 100%;
+  max-width: 40px;
+  border-radius: 10px 10px 4px 4px;
+  background: var(--teal);
+}
+
+.weekly-bar.is-peak {
+  background: var(--yellow);
+}
+
+.weekly-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  text-align: center;
+  padding-top: 8px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+/* Notifikasi & Tabel Riwayat */
+.notif-item {
+  background: #FFFFFF;
+  border: 2px solid var(--teal-border);
+  border-radius: 18px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.notif-item.is-unread {
+  background: var(--yellow-soft);
+  border-color: var(--yellow);
+}
+
+.crud-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.simple-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.simple-table th,
+.simple-table td {
+  padding: 10px 12px;
+  border-bottom: 1.5px solid var(--teal-border);
+  text-align: left;
+}
+
+.simple-table th {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 900px) {
+  .report-kpi-row,
+  .crud-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .report-kpi-row,
+  .crud-grid {
+    grid-template-columns: 1fr;
+  }
+}
