@@ -3,14 +3,12 @@
 return [
     /*
     |--------------------------------------------------------------------------
-    | Konfigurasi Layanan AI Pengenalan Tulisan Tangan (Tahap Berikutnya)
+    | Konfigurasi Layanan AI Pengenalan Tulisan Tangan
     |--------------------------------------------------------------------------
-    | Arsitektur yang direncanakan:
-    | Laravel -> REST API -> Python FastAPI -> OpenCV -> Vision Transformer (ViT)
-    |
-    | Pada tahap instalasi & fondasi awal ini, layanan AI belum diaktifkan.
+    | Arsitektur:
+    | Laravel 13 -> REST API -> Python FastAPI -> OpenCV -> Vision Transformer (ViT)
     */
-    'enabled' => false,
+    'enabled' => filter_var(env('AI_SERVICE_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
 
     'service_url' => env('AI_SERVICE_URL', 'http://127.0.0.1:8001'),
 

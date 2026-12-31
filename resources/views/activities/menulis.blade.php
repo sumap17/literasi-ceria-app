@@ -8,17 +8,18 @@
       <a href="{{ route('home') }}" class="lc-back-btn">‹ Kembali</a>
       <div>
         <h1 style="font-size: 1.9rem;">✏️ Menulis</h1>
-        <p style="color: var(--ink-muted); font-size: 0.92rem;">Tulis huruf ini ya! Ikuti garis bayangan di kotak.</p>
+        <p style="color: var(--ink-muted); font-size: 0.92rem;">Tulis huruf ini ya! Ikuti garis bayangan di kotak, lalu klik Cek ✓.</p>
       </div>
     </div>
     <span class="lc-star-pill" id="live-star-pill">★ {{ $progress['total_stars'] }}</span>
   </div>
 
-  <!-- Umpan Balik Otomatis -->
+  <!-- Umpan Balik Otomatis dari OpenCV + Vision Transformer (ViT) -->
   <div id="feedback-toast" class="feedback-toast" role="status">
     <div>
       <strong id="fb-headline" style="font-family: var(--font-display); font-size: 1.3rem;">Hebat!</strong>
       <div id="fb-message" style="font-size: 0.92rem;"></div>
+      <div id="fb-candidates" style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 4px;"></div>
     </div>
     <span id="fb-stars" class="lc-star-pill" style="padding: 6px 14px; font-size: 0.95rem;">+1 ★</span>
   </div>
@@ -43,7 +44,9 @@
     </div>
 
     <div style="margin-top: 12px;">
-      <span class="lc-badge-note">🤖 Layanan AI (Python FastAPI + OpenCV + ViT): {{ $aiStatus['status_label'] }}</span>
+      <span class="lc-badge-note" id="ai-status-badge">
+        🤖 AI OpenCV + Vision Transformer (ViT): {{ $aiStatus['status_label'] }}
+      </span>
     </div>
 
     <!-- Pemilih Huruf A–Z Dinamis dari MySQL -->
@@ -74,7 +77,7 @@
   let drawing = false;
   let strokePoints = 0;
 
-  ctx.lineWidth = 11;
+  ctx.lineWidth = 14;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = '#2F7F7F';
@@ -112,9 +115,18 @@
   canvas.addEventListener('touchmove', moveDraw, { passive: false });
   window.addEventListener('touchend', endDraw);
 
+  const toast = document.getElementById('feedback-toast');
+  const fbHead = document.getElementById('fb-headline');
+  const fbMsg = document.getElementById('fb-message');
+  const fbCandidates = document.getElementById('fb-candidates');
+  const fbStars = document.getElementById('fb-stars');
+  const starPill = document.getElementById('live-star-pill');
+  const checkBtn = document.getElementById('check-canvas-btn');
+
   document.getElementById('clear-canvas-btn').addEventListener('click', () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     strokePoints = 0;
+    toast.classList.remove('is-show');
   });
 
   document.getElementById('speak-letter-btn').addEventListener('click', () => {
@@ -123,37 +135,61 @@
     }
   });
 
-  const toast = document.getElementById('feedback-toast');
-  const fbHead = document.getElementById('fb-headline');
-  const fbMsg = document.getElementById('fb-message');
-  const fbStars = document.getElementById('fb-stars');
-  const starPill = document.getElementById('live-star-pill');
+  checkBtn.addEventListener('click', async () => {
+    const imageBase64 = canvas.toDataURL('image/png');
+    checkBtn.disabled = true;
+    const origText = checkBtn.textContent;
+    checkBtn.textContent = '⏳ Memeriksa ViT...';
 
-  document.getElementById('check-canvas-btn').addEventListener('click', async () => {
-    const hasEnoughStroke = strokePoints >= 8;
-    const res = await fetch('/api/latihan', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
-      body: JSON.stringify({
-        materi_belajar_id: materialId,
-        tugas_kelas_id: assignmentId,
-        mode_belajar: 'kelas',
-        tingkat_kelas: gradeLevel,
-        jenis_modul: 'menulis',
-        nilai_target: targetLetter,
-        jawaban_siswa: hasEnoughStroke ? targetLetter : 'kosong',
-        apakah_benar: hasEnoughStroke
-      })
-    });
-    const data = await res.json();
-    toast.classList.add('is-show');
-    toast.classList.toggle('is-retry', !data.apakah_benar);
-    fbHead.textContent = (data.apakah_benar ? '🌟 ' : '💛 ') + data.headline;
-    fbMsg.textContent = data.apakah_benar
-      ? `Latihan menulis huruf "${targetLetter}" tercatat! (Penilaian AI ViT akan aktif saat layanan Python FastAPI dihubungkan.)`
-      : 'Coba goreskan huruf di dalam kotak putus-putus dulu ya!';
-    fbStars.textContent = data.apakah_benar ? '+' + data.bintang_didapat + ' ★' : 'Coba lagi';
-    if (starPill && data.progress) starPill.textContent = '★ ' + data.progress.total_stars;
+    try {
+      const res = await fetch('/api/menulis/prediksi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+        body: JSON.stringify({
+          image_base64: imageBase64,
+          target_huruf: targetLetter,
+          materi_belajar_id: materialId,
+          tugas_kelas_id: assignmentId,
+          mode_belajar: 'kelas',
+          tingkat_kelas: gradeLevel
+        })
+      });
+      const data = await res.json();
+
+      toast.classList.add('is-show');
+      if (!res.ok) {
+        toast.classList.add('is-retry');
+        fbHead.textContent = '🤖 ' + (data.headline || 'Layanan AI Belum Aktif');
+        fbMsg.textContent = data.feedback || 'Jalankan server Python FastAPI terlebih dahulu.';
+        fbCandidates.textContent = '';
+        fbStars.textContent = 'Offline';
+        return;
+      }
+
+      toast.classList.toggle('is-retry', !data.apakah_benar);
+      fbHead.textContent = (data.apakah_benar ? '🌟 ' : '💛 ') + data.headline;
+      fbMsg.textContent = data.feedback;
+
+      if (Array.isArray(data.top_predictions) && data.top_predictions.length > 0) {
+        fbCandidates.textContent = 'Prediksi OpenCV + ViT: ' + data.top_predictions
+          .map((p) => `${p.huruf} (${p.confidence_percent}%)`)
+          .join(' · ');
+      } else {
+        fbCandidates.textContent = '';
+      }
+
+      fbStars.textContent = data.apakah_benar ? '+' + data.bintang_didapat + ' ★' : 'Coba lagi';
+      if (starPill && data.progress) starPill.textContent = '★ ' + data.progress.total_stars;
+    } catch {
+      toast.classList.add('is-show', 'is-retry');
+      fbHead.textContent = '⚠️ Gangguan Koneksi';
+      fbMsg.textContent = 'Tidak dapat terhubung ke server pemeriksaan huruf. Coba lagi sebentar ya!';
+      fbCandidates.textContent = '';
+      fbStars.textContent = 'Ulangi';
+    } finally {
+      checkBtn.disabled = false;
+      checkBtn.textContent = origText;
+    }
   });
 </script>
 @endpush

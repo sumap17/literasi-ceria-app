@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| REST API Literasi Ceria (Sesi 7, 11, 12)
+| REST API Literasi Ceria (Sesi 7, 11, 12, 13)
 |--------------------------------------------------------------------------
-| Menyediakan data dinamis dari MySQL untuk Front-End Blade/JS & integrasi AI.
+| Menyediakan data dinamis dari MySQL & integrasi OpenCV + Vision Transformer (ViT).
 */
 
 Route::get('/materi', [MaterialApiController::class, 'index'])->name('api.materi.index');
@@ -21,6 +21,7 @@ Route::get('/materi/{material}', [MaterialApiController::class, 'show'])->name('
 Route::get('/tugas', [AssignmentApiController::class, 'index'])->name('api.tugas.index');
 
 Route::post('/latihan', [PracticeApiController::class, 'store'])->name('api.latihan.store');
+Route::post('/menulis/prediksi', [HandwritingApiController::class, 'predict'])->name('api.menulis.prediksi');
 Route::get('/laporan', [ReportApiController::class, 'summary'])->name('api.laporan.summary');
 
 Route::get('/notifikasi', [NotificationApiController::class, 'index'])->name('api.notifikasi.index');

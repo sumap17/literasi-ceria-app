@@ -35,3 +35,6 @@ Thumbs.db
 
 # Environment variables Python
 /python-service/.env
+# Dataset sementara hasil generator train_vit.py
+/python-service/dataset/
+

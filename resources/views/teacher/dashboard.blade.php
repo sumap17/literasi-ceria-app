@@ -34,8 +34,10 @@
       <div>★ {{ $progress['total_stars'] }} ({{ $progress['total_correct'] }} benar)</div>
     </div>
     <div class="sys-card">
-      <div class="lc-card-meta" style="margin-bottom: 2px;">Layanan AI (ViT)</div>
-      <div style="color: var(--navy);">Siap Integrasi FastAPI</div>
+      <div class="lc-card-meta" style="margin-bottom: 2px;">Layanan AI (OpenCV + ViT)</div>
+      <div style="color: {{ $aiStatus['terhubung'] ? 'var(--green)' : 'var(--navy)' }};">
+        {{ $aiStatus['terhubung'] ? 'Aktif (' . ($aiStatus['val_accuracy_percent'] ?? '-') . '% val)' : 'Belum Aktif (FastAPI)' }}
+      </div>
     </div>
   </section>
 
