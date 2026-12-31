@@ -13,52 +13,54 @@ class PracticeApiController extends Controller
     public function store(Request $request, LiteracyProgressService $progressService): JsonResponse
     {
         $validated = $request->validate([
-            'learning_material_id' => ['nullable', 'integer', 'exists:learning_materials,id'],
-            'assignment_id' => ['nullable', 'integer', 'exists:assignments,id'],
-            'mode' => ['nullable', 'in:kelas,bebas'],
-            'grade_level' => ['nullable', 'integer', 'min:1', 'max:6'],
-            'module_type' => ['required', 'in:membaca,menulis,game'],
-            'game_type' => ['nullable', 'in:tangkap_huruf,susun_kata,pasangkan,tebak_awal'],
-            'target_value' => ['required', 'string', 'max:120'],
-            'submitted_value' => ['nullable', 'string', 'max:120'],
-            'is_correct' => ['required', 'boolean'],
+            'materi_belajar_id' => ['nullable', 'integer', 'exists:materi_belajar,id'],
+            'tugas_kelas_id' => ['nullable', 'integer', 'exists:tugas_kelas,id'],
+            'mode_belajar' => ['nullable', 'in:kelas,bebas'],
+            'tingkat_kelas' => ['nullable', 'integer', 'min:1', 'max:6'],
+            'jenis_modul' => ['required', 'in:membaca,menulis,game'],
+            'jenis_game' => ['nullable', 'in:tangkap_huruf,susun_kata,pasangkan,tebak_awal'],
+            'nilai_target' => ['required', 'string', 'max:120'],
+            'jawaban_siswa' => ['nullable', 'string', 'max:120'],
+            'skor_kepercayaan' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'apakah_benar' => ['required', 'boolean'],
         ]);
 
-        $isCorrect = (bool) $validated['is_correct'];
+        $isCorrect = (bool) $validated['apakah_benar'];
         $stars = $isCorrect ? 1 : 0;
         $feedback = $isCorrect
-            ? "Hebat! Jawaban untuk \"{$validated['target_value']}\" sudah tepat!"
+            ? "Hebat! Jawaban untuk \"{$validated['nilai_target']}\" sudah tepat!"
             : 'Sedikit lagi! Coba dengarkan contohnya dan ulangi ya, kamu pasti bisa!';
 
         $log = PracticeLog::create([
-            'learning_material_id' => $validated['learning_material_id'] ?? null,
-            'assignment_id' => $validated['assignment_id'] ?? null,
-            'mode' => $validated['mode'] ?? 'bebas',
-            'grade_level' => $validated['grade_level'] ?? 1,
-            'module_type' => $validated['module_type'],
-            'game_type' => $validated['game_type'] ?? null,
-            'target_value' => $validated['target_value'],
-            'submitted_value' => $validated['submitted_value'] ?? $validated['target_value'],
-            'is_correct' => $isCorrect,
-            'stars_earned' => $stars,
-            'feedback_message' => $feedback,
-            'practiced_at' => now(),
+            'materi_belajar_id' => $validated['materi_belajar_id'] ?? null,
+            'tugas_kelas_id' => $validated['tugas_kelas_id'] ?? null,
+            'mode_belajar' => $validated['mode_belajar'] ?? 'bebas',
+            'tingkat_kelas' => $validated['tingkat_kelas'] ?? 1,
+            'jenis_modul' => $validated['jenis_modul'],
+            'jenis_game' => $validated['jenis_game'] ?? null,
+            'nilai_target' => $validated['nilai_target'],
+            'jawaban_siswa' => $validated['jawaban_siswa'] ?? $validated['nilai_target'],
+            'skor_kepercayaan' => $validated['skor_kepercayaan'] ?? null,
+            'apakah_benar' => $isCorrect,
+            'bintang_didapat' => $stars,
+            'pesan_umpan_balik' => $feedback,
+            'waktu_latihan' => now(),
         ]);
 
         if ($isCorrect) {
             $progressService->recordAssignmentProgress(
-                $log->assignment_id,
-                $log->module_type,
-                $log->grade_level
+                $log->tugas_kelas_id,
+                $log->jenis_modul,
+                $log->tingkat_kelas
             );
         }
 
         return response()->json([
             'status' => 'ok',
-            'is_correct' => $isCorrect,
+            'apakah_benar' => $isCorrect,
             'headline' => $isCorrect ? 'Hebat!' : 'Sedikit lagi!',
             'feedback' => $feedback,
-            'stars_earned' => $stars,
+            'bintang_didapat' => $stars,
             'log_id' => $log->id,
             'progress' => $progressService->summary(),
         ], 201);

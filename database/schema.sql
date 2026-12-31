@@ -1,6 +1,8 @@
 -- ============================================================================
--- Web Literasi Ceria (Laravel 13 + MySQL)
+-- Web Literasi Ceria (Laravel 13 + MySQL) — Skema Bahasa Indonesia (Sesuai PRD)
 -- Database: literasi_ceria_web
+-- Tabel Inti: sekolah, pengguna, kelas, materi_belajar, tugas_kelas,
+--             riwayat_latihan, lencana, notifikasi
 -- ============================================================================
 
 CREATE DATABASE IF NOT EXISTS `literasi_ceria_web`
@@ -19,62 +21,6 @@ USE `literasi_ceria_web`;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-DROP TABLE IF EXISTS `app_notifications`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `app_notifications` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `assignment_id` bigint unsigned DEFAULT NULL,
-  `type` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'tugas_baru',
-  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `message` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_read` tinyint(1) NOT NULL DEFAULT '0',
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `app_notifications_assignment_id_foreign` (`assignment_id`),
-  CONSTRAINT `app_notifications_assignment_id_foreign` FOREIGN KEY (`assignment_id`) REFERENCES `assignments` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `assignments`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `assignments` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `teacher_id` bigint unsigned DEFAULT NULL,
-  `grade_level` tinyint unsigned NOT NULL DEFAULT '1',
-  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` text COLLATE utf8mb4_unicode_ci,
-  `target_letters` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `module_type` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'semua',
-  `target_count` tinyint unsigned NOT NULL DEFAULT '3',
-  `completed_count` tinyint unsigned NOT NULL DEFAULT '0',
-  `due_date` date DEFAULT NULL,
-  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'aktif',
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `assignments_teacher_id_foreign` (`teacher_id`),
-  CONSTRAINT `assignments_teacher_id_foreign` FOREIGN KEY (`teacher_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `badges`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `badges` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `icon` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '★',
-  `requirement_type` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `requirement_value` int unsigned NOT NULL DEFAULT '1',
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `badges_code_unique` (`code`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `cache`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -145,23 +91,63 @@ CREATE TABLE `jobs` (
   KEY `jobs_queue_index` (`queue`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `learning_materials`;
+DROP TABLE IF EXISTS `kelas`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `learning_materials` (
+CREATE TABLE `kelas` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `grade_level` tinyint unsigned NOT NULL DEFAULT '1',
-  `category` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `letter` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `content_text` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `phonetic_hint` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `example_sentence` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `order_index` smallint unsigned NOT NULL DEFAULT '0',
+  `sekolah_id` bigint unsigned DEFAULT NULL,
+  `guru_id` bigint unsigned DEFAULT NULL,
+  `nama_kelas` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `tingkat_kelas` tinyint unsigned NOT NULL,
+  `token_orang_tua` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `learning_materials_letter_index` (`letter`)
+  UNIQUE KEY `kelas_token_orang_tua_unique` (`token_orang_tua`),
+  KEY `kelas_sekolah_id_foreign` (`sekolah_id`),
+  KEY `kelas_guru_id_foreign` (`guru_id`),
+  KEY `kelas_tingkat_kelas_index` (`tingkat_kelas`),
+  CONSTRAINT `kelas_guru_id_foreign` FOREIGN KEY (`guru_id`) REFERENCES `pengguna` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `kelas_sekolah_id_foreign` FOREIGN KEY (`sekolah_id`) REFERENCES `sekolah` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `lencana`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `lencana` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `kode` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nama` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `deskripsi` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `ikon` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '★',
+  `jenis_syarat` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nilai_syarat` int unsigned NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `lencana_kode_unique` (`kode`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `materi_belajar`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `materi_belajar` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `tingkat_kelas` tinyint unsigned NOT NULL DEFAULT '1',
+  `kategori` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'huruf',
+  `huruf` varchar(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `judul` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `teks_materi` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `cara_baca` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `contoh_kalimat` text COLLATE utf8mb4_unicode_ci,
+  `urutan` smallint unsigned NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `materi_belajar_tingkat_kelas_index` (`tingkat_kelas`),
+  KEY `materi_belajar_kategori_index` (`kategori`),
+  KEY `materi_belajar_huruf_index` (`huruf`)
 ) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `migrations`;
@@ -174,6 +160,26 @@ CREATE TABLE `migrations` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `notifikasi`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `notifikasi` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `tugas_kelas_id` bigint unsigned DEFAULT NULL,
+  `penerima` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'semua',
+  `jenis` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'tugas_baru',
+  `judul` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `pesan` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `sudah_dibaca` tinyint(1) NOT NULL DEFAULT '0',
+  `terkirim_fcm` tinyint(1) NOT NULL DEFAULT '0',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `notifikasi_tugas_kelas_id_foreign` (`tugas_kelas_id`),
+  KEY `notifikasi_sudah_dibaca_index` (`sudah_dibaca`),
+  CONSTRAINT `notifikasi_tugas_kelas_id_foreign` FOREIGN KEY (`tugas_kelas_id`) REFERENCES `tugas_kelas` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `password_reset_tokens`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -184,30 +190,69 @@ CREATE TABLE `password_reset_tokens` (
   PRIMARY KEY (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `practice_logs`;
+DROP TABLE IF EXISTS `pengguna`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `practice_logs` (
+CREATE TABLE `pengguna` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `learning_material_id` bigint unsigned DEFAULT NULL,
-  `assignment_id` bigint unsigned DEFAULT NULL,
-  `mode` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'bebas',
-  `grade_level` tinyint unsigned NOT NULL DEFAULT '1',
-  `module_type` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `game_type` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `target_value` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `submitted_value` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `is_correct` tinyint(1) NOT NULL DEFAULT '1',
-  `stars_earned` tinyint unsigned NOT NULL DEFAULT '1',
-  `feedback_message` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `practiced_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `sekolah_id` bigint unsigned DEFAULT NULL,
+  `nama` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nama_sekolah` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `peran` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'guru',
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email_verified_at` timestamp NULL DEFAULT NULL,
+  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `remember_token` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `practice_logs_learning_material_id_foreign` (`learning_material_id`),
-  KEY `practice_logs_assignment_id_foreign` (`assignment_id`),
-  CONSTRAINT `practice_logs_assignment_id_foreign` FOREIGN KEY (`assignment_id`) REFERENCES `assignments` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `practice_logs_learning_material_id_foreign` FOREIGN KEY (`learning_material_id`) REFERENCES `learning_materials` (`id`) ON DELETE SET NULL
+  UNIQUE KEY `pengguna_email_unique` (`email`),
+  KEY `pengguna_sekolah_id_foreign` (`sekolah_id`),
+  CONSTRAINT `pengguna_sekolah_id_foreign` FOREIGN KEY (`sekolah_id`) REFERENCES `sekolah` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `riwayat_latihan`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `riwayat_latihan` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `materi_belajar_id` bigint unsigned DEFAULT NULL,
+  `tugas_kelas_id` bigint unsigned DEFAULT NULL,
+  `mode_belajar` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'bebas',
+  `tingkat_kelas` tinyint unsigned NOT NULL DEFAULT '1',
+  `jenis_modul` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `jenis_game` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `nilai_target` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `jawaban_siswa` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `skor_kepercayaan` decimal(5,2) DEFAULT NULL,
+  `apakah_benar` tinyint(1) NOT NULL DEFAULT '0',
+  `bintang_didapat` tinyint unsigned NOT NULL DEFAULT '0',
+  `pesan_umpan_balik` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `waktu_latihan` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `riwayat_latihan_materi_belajar_id_foreign` (`materi_belajar_id`),
+  KEY `riwayat_latihan_tugas_kelas_id_foreign` (`tugas_kelas_id`),
+  KEY `riwayat_latihan_tingkat_kelas_index` (`tingkat_kelas`),
+  KEY `riwayat_latihan_jenis_modul_index` (`jenis_modul`),
+  KEY `riwayat_latihan_apakah_benar_index` (`apakah_benar`),
+  KEY `riwayat_latihan_waktu_latihan_index` (`waktu_latihan`),
+  CONSTRAINT `riwayat_latihan_materi_belajar_id_foreign` FOREIGN KEY (`materi_belajar_id`) REFERENCES `materi_belajar` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `riwayat_latihan_tugas_kelas_id_foreign` FOREIGN KEY (`tugas_kelas_id`) REFERENCES `tugas_kelas` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `sekolah`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `sekolah` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `nama_sekolah` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `npsn` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `alamat` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `sessions`;
@@ -225,23 +270,32 @@ CREATE TABLE `sessions` (
   KEY `sessions_last_activity_index` (`last_activity`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `users`;
+DROP TABLE IF EXISTS `tugas_kelas`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `users` (
+CREATE TABLE `tugas_kelas` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `school_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `role` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'guru',
-  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email_verified_at` timestamp NULL DEFAULT NULL,
-  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `remember_token` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `kelas_id` bigint unsigned DEFAULT NULL,
+  `guru_id` bigint unsigned DEFAULT NULL,
+  `tingkat_kelas` tinyint unsigned NOT NULL DEFAULT '1',
+  `judul` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `deskripsi` text COLLATE utf8mb4_unicode_ci,
+  `huruf_target` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `jenis_modul` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'semua',
+  `jumlah_target` tinyint unsigned NOT NULL DEFAULT '3',
+  `jumlah_selesai` tinyint unsigned NOT NULL DEFAULT '0',
+  `batas_waktu` date DEFAULT NULL,
+  `status` varchar(25) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'belum_dikerjakan',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `users_email_unique` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  KEY `tugas_kelas_kelas_id_foreign` (`kelas_id`),
+  KEY `tugas_kelas_guru_id_foreign` (`guru_id`),
+  KEY `tugas_kelas_tingkat_kelas_index` (`tingkat_kelas`),
+  KEY `tugas_kelas_status_index` (`status`),
+  CONSTRAINT `tugas_kelas_guru_id_foreign` FOREIGN KEY (`guru_id`) REFERENCES `pengguna` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `tugas_kelas_kelas_id_foreign` FOREIGN KEY (`kelas_id`) REFERENCES `kelas` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 

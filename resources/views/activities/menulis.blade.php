@@ -26,14 +26,14 @@
   <section class="lc-card" style="text-align: center;">
     <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
       <span style="font-family: var(--font-display); font-size: 1.35rem;">
-        Huruf {{ $currentMaterial?->letter ?? 'B' }} ({{ strtolower($currentMaterial?->letter ?? 'b') }}) — {{ $currentMaterial?->content_text ?? 'Buku' }}
+        Huruf {{ $currentMaterial?->huruf ?? 'B' }} ({{ strtolower($currentMaterial?->huruf ?? 'b') }}) — {{ $currentMaterial?->teks_materi ?? 'Buku' }}
       </span>
       <button type="button" id="speak-letter-btn" class="lc-btn lc-btn-yellow lc-btn-sm">🔊 Dengar</button>
     </div>
 
     <!-- Kanvas Layar Sentuh / Mouse (Exact 3-Menulis) -->
     <div class="canvas-stage">
-      <div class="canvas-guide-overlay" aria-hidden="true">{{ $currentMaterial?->letter ?? 'B' }}</div>
+      <div class="canvas-guide-overlay" aria-hidden="true">{{ $currentMaterial?->huruf ?? 'B' }}</div>
       <canvas id="writing-canvas" width="440" height="290"></canvas>
     </div>
 
@@ -50,10 +50,10 @@
     <div class="az-strip" aria-label="Pilih huruf A sampai Z">
       @foreach ($letters as $item)
         <a
-          href="{{ route('aktivitas.menulis', ['huruf' => $item->letter]) }}"
-          class="az-btn {{ $currentMaterial && $currentMaterial->letter === $item->letter ? 'is-active' : '' }}"
+          href="{{ route('aktivitas.menulis', ['huruf' => $item->huruf]) }}"
+          class="az-btn {{ $currentMaterial && $currentMaterial->huruf === $item->huruf ? 'is-active' : '' }}"
         >
-          {{ $item->letter }}
+          {{ $item->huruf }}
         </a>
       @endforeach
     </div>
@@ -66,9 +66,9 @@
   const ctx = canvas.getContext('2d');
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
   const materialId = @json($currentMaterial?->id);
-  const gradeLevel = @json($currentMaterial?->grade_level ?? 1);
-  const targetLetter = @json($currentMaterial?->letter ?? 'B');
-  const targetWord = @json($currentMaterial?->content_text ?? 'Buku');
+  const gradeLevel = @json($currentMaterial?->tingkat_kelas ?? 1);
+  const targetLetter = @json($currentMaterial?->huruf ?? 'B');
+  const targetWord = @json($currentMaterial?->teks_materi ?? 'Buku');
   const assignmentId = @json($activeAssignment?->id);
 
   let drawing = false;
@@ -118,12 +118,9 @@
   });
 
   document.getElementById('speak-letter-btn').addEventListener('click', () => {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance('Tulis huruf ' + targetLetter + ', seperti pada kata ' + targetWord);
-    u.lang = 'id-ID';
-    u.rate = 0.88;
-    window.speechSynthesis.speak(u);
+    if (window.lcSpeak) {
+      window.lcSpeak('Tulis huruf ' + targetLetter + ', seperti pada kata ' + targetWord);
+    }
   });
 
   const toast = document.getElementById('feedback-toast');
@@ -138,24 +135,24 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
       body: JSON.stringify({
-        learning_material_id: materialId,
-        assignment_id: assignmentId,
-        mode: 'kelas',
-        grade_level: gradeLevel,
-        module_type: 'menulis',
-        target_value: targetLetter,
-        submitted_value: hasEnoughStroke ? targetLetter : 'kosong',
-        is_correct: hasEnoughStroke
+        materi_belajar_id: materialId,
+        tugas_kelas_id: assignmentId,
+        mode_belajar: 'kelas',
+        tingkat_kelas: gradeLevel,
+        jenis_modul: 'menulis',
+        nilai_target: targetLetter,
+        jawaban_siswa: hasEnoughStroke ? targetLetter : 'kosong',
+        apakah_benar: hasEnoughStroke
       })
     });
     const data = await res.json();
     toast.classList.add('is-show');
-    toast.classList.toggle('is-retry', !data.is_correct);
-    fbHead.textContent = (data.is_correct ? '🌟 ' : '💛 ') + data.headline;
-    fbMsg.textContent = data.is_correct
+    toast.classList.toggle('is-retry', !data.apakah_benar);
+    fbHead.textContent = (data.apakah_benar ? '🌟 ' : '💛 ') + data.headline;
+    fbMsg.textContent = data.apakah_benar
       ? `Latihan menulis huruf "${targetLetter}" tercatat! (Penilaian AI ViT akan aktif saat layanan Python FastAPI dihubungkan.)`
       : 'Coba goreskan huruf di dalam kotak putus-putus dulu ya!';
-    fbStars.textContent = data.is_correct ? '+' + data.stars_earned + ' ★' : 'Coba lagi';
+    fbStars.textContent = data.apakah_benar ? '+' + data.bintang_didapat + ' ★' : 'Coba lagi';
     if (starPill && data.progress) starPill.textContent = '★ ' + data.progress.total_stars;
   });
 </script>

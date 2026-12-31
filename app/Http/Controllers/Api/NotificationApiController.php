@@ -17,25 +17,25 @@ class NotificationApiController extends Controller
 
         return response()->json([
             'status' => 'ok',
-            'unread_count' => AppNotification::query()->where('is_read', false)->count(),
+            'unread_count' => AppNotification::query()->where('sudah_dibaca', false)->count(),
             'data' => $items,
         ]);
     }
 
     public function markAsRead(AppNotification $notification): JsonResponse
     {
-        $notification->update(['is_read' => true]);
+        $notification->update(['sudah_dibaca' => true]);
 
         return response()->json([
             'status' => 'ok',
-            'unread_count' => AppNotification::query()->where('is_read', false)->count(),
+            'unread_count' => AppNotification::query()->where('sudah_dibaca', false)->count(),
             'data' => $notification,
         ]);
     }
 
     public function markAllAsRead(): JsonResponse
     {
-        AppNotification::query()->where('is_read', false)->update(['is_read' => true]);
+        AppNotification::query()->where('sudah_dibaca', false)->update(['sudah_dibaca' => true]);
 
         return response()->json([
             'status' => 'ok',

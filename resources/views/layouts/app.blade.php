@@ -32,7 +32,8 @@
         <a href="{{ route('home') }}" class="lc-side-link {{ request()->routeIs('home', 'mode.*', 'aktivitas.membaca', 'aktivitas.menulis') ? 'is-active' : '' }}">Beranda</a>
         <a href="{{ route('aktivitas.game') }}" class="lc-side-link {{ request()->routeIs('aktivitas.game') ? 'is-active' : '' }}">Game</a>
         <a href="{{ route('prestasi') }}" class="lc-side-link {{ request()->routeIs('prestasi') ? 'is-active' : '' }}">Prestasi</a>
-        <a href="{{ route('laporan') }}" class="lc-side-link {{ request()->routeIs('laporan') ? 'is-active' : '' }}">Laporan</a>
+        <a href="{{ route('laporan') }}" class="lc-side-link {{ request()->routeIs('laporan', 'orangtua.laporan') ? 'is-active' : '' }}">Laporan</a>
+        <a href="{{ route('pengaturan') }}" class="lc-side-link {{ request()->routeIs('pengaturan') ? 'is-active' : '' }}">Pengaturan</a>
       </nav>
 
       <div class="lc-side-bottom">
@@ -54,6 +55,7 @@
     </main>
   </div>
 
+  <script src="{{ asset('js/literasi-ceria.js') }}"></script>
   @stack('scripts')
 </body>
 </html>

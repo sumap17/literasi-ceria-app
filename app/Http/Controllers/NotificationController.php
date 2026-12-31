@@ -11,27 +11,29 @@ class NotificationController extends Controller
 {
     public function index(LiteracyProgressService $progressService): View
     {
+        $progress = $progressService->summary();
+
         $notifications = AppNotification::query()
-            ->with('assignment:id,title,grade_level,status')
+            ->with('assignment:id,judul,tingkat_kelas,status')
             ->latest()
             ->get();
 
         return view('pages.notifikasi', [
             'notifications' => $notifications,
-            'progress' => $progressService->summary(),
+            'progress' => $progress,
         ]);
     }
 
     public function markRead(AppNotification $notification): RedirectResponse
     {
-        $notification->update(['is_read' => true]);
+        $notification->update(['sudah_dibaca' => true]);
 
         return back()->with('success', 'Notifikasi ditandai sudah dibaca.');
     }
 
     public function markAllRead(): RedirectResponse
     {
-        AppNotification::query()->where('is_read', false)->update(['is_read' => true]);
+        AppNotification::query()->where('sudah_dibaca', false)->update(['sudah_dibaca' => true]);
 
         return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
     }

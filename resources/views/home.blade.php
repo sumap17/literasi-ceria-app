@@ -49,15 +49,16 @@
 
           @if ($activeAssignment)
             <div class="lc-card-meta">
-              Tugas dari {{ $activeAssignment->teacher?->name ?? 'Guru' }}
-              · Kelas {{ $activeAssignment->grade_level }}
-              @if ($activeAssignment->due_date)
-                · batas {{ $activeAssignment->due_date->translatedFormat('d M') }}
+              Tugas dari {{ $activeAssignment->teacher?->nama ?? 'Guru' }}
+              · Kelas {{ $activeAssignment->tingkat_kelas }}
+              @if ($activeAssignment->batas_waktu)
+                · batas {{ $activeAssignment->batas_waktu->translatedFormat('d M') }}
               @endif
+              · <span class="lc-status-pill is-{{ $activeAssignment->status }}">{{ $activeAssignment->statusLabel() }}</span>
             </div>
             <div class="lc-card-head">
-              <span class="lc-card-title">{{ $activeAssignment->title }}</span>
-              <span class="lc-card-right">{{ $activeAssignment->completed_count }} dari {{ $activeAssignment->target_count }}</span>
+              <span class="lc-card-title">{{ $activeAssignment->judul }}</span>
+              <span class="lc-card-right">{{ $activeAssignment->jumlah_selesai }} dari {{ $activeAssignment->jumlah_target }}</span>
             </div>
             <div class="lc-progress-bar">
               <div class="lc-progress-fill" style="width: {{ max(4, $activeAssignment->progressPercent()) }}%;"></div>
@@ -75,10 +76,10 @@
         @if ($activeAssignment && $activeAssignment->status !== 'selesai')
           <section class="lc-alert-warn" role="status">
             <div style="font-family: var(--font-display); font-size: 1.25rem;">
-              {{ $activeAssignment->isOverdue() ? '⏰ Tugas melewati batas waktu' : '⏰ Tugas belum selesai' }}
+              {{ $activeAssignment->status === 'terlambat' || $activeAssignment->isOverdue() ? '⏰ Tugas melewati batas waktu' : '⏰ Tugas belum selesai' }}
             </div>
             <p style="font-size: 0.94rem;">
-              Ayo kerjakan “{{ $activeAssignment->title }}” ({{ $activeAssignment->completed_count }} dari {{ $activeAssignment->target_count }}).
+              Ayo kerjakan “{{ $activeAssignment->judul }}” ({{ $activeAssignment->jumlah_selesai }} dari {{ $activeAssignment->jumlah_target }}).
             </p>
           </section>
         @endif

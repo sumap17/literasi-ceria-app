@@ -28,7 +28,7 @@ class TeacherLoginTest extends TestCase
     {
         $this->seed(LiterasiCeriaSeeder::class);
 
-        // 1. Register guru baru
+        // 1. Register guru baru (tersimpan di tabel pengguna & sekolah)
         $reg = $this->post('/guru/daftar', [
             'name' => 'Pak Budi Guru',
             'school_name' => 'SDN 2 Tunas Ceria',
@@ -38,8 +38,9 @@ class TeacherLoginTest extends TestCase
         ]);
         $reg->assertRedirect('/guru/dashboard');
         $this->assertAuthenticated();
+        $this->assertDatabaseHas('pengguna', ['email' => 'pakbudi@sekolah.sch.id', 'nama' => 'Pak Budi Guru']);
 
-        // 2. Guru membuat tugas baru -> otomatis menambah notifikasi
+        // 2. Guru membuat tugas baru -> otomatis menambah notifikasi di tabel notifikasi
         $this->post('/guru/tugas', [
             'title' => 'Latihan Huruf M dan N',
             'grade_level' => 2,
@@ -49,21 +50,22 @@ class TeacherLoginTest extends TestCase
             'due_date' => now()->addDays(3)->toDateString(),
         ])->assertRedirect('/guru/dashboard');
 
-        $assignment = Assignment::where('title', 'Latihan Huruf M dan N')->first();
+        $assignment = Assignment::where('judul', 'Latihan Huruf M dan N')->first();
         $this->assertNotNull($assignment);
-        $this->assertDatabaseHas('app_notifications', [
-            'assignment_id' => $assignment->id,
-            'type' => 'tugas_baru',
+        $this->assertSame('belum_dikerjakan', $assignment->status);
+        $this->assertDatabaseHas('notifikasi', [
+            'tugas_kelas_id' => $assignment->id,
+            'jenis' => 'tugas_baru',
         ]);
 
         // 3. Guru kirim pengingat
         $this->post("/guru/tugas/{$assignment->id}/ingatkan")->assertRedirect('/guru/dashboard');
-        $this->assertDatabaseHas('app_notifications', [
-            'assignment_id' => $assignment->id,
-            'type' => 'pengingat',
+        $this->assertDatabaseHas('notifikasi', [
+            'tugas_kelas_id' => $assignment->id,
+            'jenis' => 'pengingat',
         ]);
 
-        // 4. Guru tambah & hapus materi
+        // 4. Guru tambah & hapus materi (tabel materi_belajar)
         $this->post('/guru/materi', [
             'grade_level' => 1,
             'category' => 'kata',
@@ -73,11 +75,11 @@ class TeacherLoginTest extends TestCase
             'example_sentence' => 'Budi main bola.',
         ])->assertRedirect('/guru/dashboard');
 
-        $material = LearningMaterial::where('content_text', 'Bola')->first();
+        $material = LearningMaterial::where('teks_materi', 'Bola')->first();
         $this->assertNotNull($material);
 
         $this->delete("/guru/materi/{$material->id}")->assertRedirect('/guru/dashboard');
-        $this->assertDatabaseMissing('learning_materials', ['id' => $material->id]);
+        $this->assertDatabaseMissing('materi_belajar', ['id' => $material->id]);
 
         // 5. Guru hapus tugas & logout
         $this->delete("/guru/tugas/{$assignment->id}")->assertRedirect('/guru/dashboard');

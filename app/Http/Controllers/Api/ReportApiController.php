@@ -18,9 +18,9 @@ class ReportApiController extends Controller
             : null;
 
         $recent = PracticeLog::query()
-            ->when($module, fn ($q) => $q->where('module_type', $module))
-            ->when($grade, fn ($q) => $q->where('grade_level', $grade))
-            ->latest('practiced_at')
+            ->when($module, fn ($q) => $q->where('jenis_modul', $module))
+            ->when($grade, fn ($q) => $q->where('tingkat_kelas', $grade))
+            ->latest('waktu_latihan')
             ->limit(15)
             ->get();
 
@@ -31,6 +31,7 @@ class ReportApiController extends Controller
                 'grade' => $grade,
             ],
             'summary' => $progressService->summary($module, $grade),
+            'leaderboard' => $progressService->classLeaderboard(),
             'recent_logs' => $recent,
         ]);
     }

@@ -14,7 +14,7 @@
     <span class="lc-badge-note" style="margin-top: 0;">🔒 Untuk Guru &amp; Orang Tua</span>
   </div>
 
-  <!-- Filter Laporan (Sesi 12) -->
+  <!-- Filter Laporan -->
   <form method="GET" action="{{ route('laporan') }}" class="filter-bar">
     <select name="module" class="filter-select" aria-label="Filter modul">
       <option value="">Semua Modul</option>
@@ -36,7 +36,7 @@
     @endif
   </form>
 
-  <!-- 4 KPI Utama (Exact LC 45) -->
+  <!-- 4 KPI Utama (Exact LC 45 & PRD FR-12) -->
   <section class="report-kpi-row">
     <div class="report-kpi-box">
       <div class="report-kpi-num">★ {{ $progress['total_stars'] }}</div>
@@ -92,6 +92,56 @@
     </div>
   </section>
 
+  <!-- Progres Tugas Kelas (Status PRD: belum_dikerjakan, selesai, terlambat) -->
+  <section class="lc-card">
+    <h3 style="font-size: 1.3rem; margin-bottom: 12px;">📌 Progres Penyelesaian Tugas Kelas</h3>
+    @if ($assignments->isEmpty())
+      <p style="color: var(--ink-muted); font-size: 0.92rem;">Belum ada tugas untuk filter kelas ini.</p>
+    @else
+      <div style="overflow-x: auto;">
+        <table class="simple-table">
+          <thead>
+            <tr>
+              <th>Judul Tugas</th>
+              <th>Kelas</th>
+              <th>Progres</th>
+              <th>Batas Waktu</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach ($assignments as $tugas)
+              <tr>
+                <td>{{ $tugas->judul }}</td>
+                <td>Kelas {{ $tugas->tingkat_kelas }}</td>
+                <td>{{ $tugas->jumlah_selesai }}/{{ $tugas->jumlah_target }} ({{ $tugas->progressPercent() }}%)</td>
+                <td>{{ $tugas->batas_waktu?->format('d M Y') ?? '-' }}</td>
+                <td><span class="lc-status-pill is-{{ $tugas->status }}">{{ $tugas->statusLabel() }}</span></td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @endif
+  </section>
+
+  <!-- Akses View-Only Orang Tua (PRD FR-03) -->
+  @if ($kelasList->isNotEmpty())
+    <section class="lc-card">
+      <h3 style="font-size: 1.25rem; margin-bottom: 6px;">👨‍👩‍👧 Tautan Akses Orang Tua (Lihat Saja / View-Only)</h3>
+      <p style="color: var(--ink-muted); font-size: 0.88rem; margin-bottom: 12px;">
+        Orang tua dapat memantau bintang, hari beruntun, huruf dikuasai, dan tugas anak tanpa hak ubah data.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        @foreach ($kelasList as $kelas)
+          <a href="{{ route('orangtua.laporan', $kelas->token_orang_tua) }}" class="lc-btn lc-btn-outline lc-btn-sm">
+            👁️ {{ $kelas->nama_kelas }}
+          </a>
+        @endforeach
+      </div>
+    </section>
+  @endif
+
   <!-- Riwayat Latihan Terbaru dari MySQL -->
   <section class="lc-card">
     <h3 style="font-size: 1.3rem; margin-bottom: 12px;">Riwayat Latihan Terbaru</h3>
@@ -113,12 +163,12 @@
           <tbody>
             @foreach ($recentLogs as $log)
               <tr>
-                <td>{{ $log->practiced_at?->format('d M H:i') }}</td>
-                <td style="text-transform: capitalize;">{{ $log->module_type }}</td>
-                <td>Kelas {{ $log->grade_level }}</td>
-                <td>{{ $log->target_value }}</td>
-                <td>{{ $log->is_correct ? '✓ Hebat!' : '↺ Sedikit lagi' }}</td>
-                <td>★ {{ $log->stars_earned }}</td>
+                <td>{{ $log->waktu_latihan?->format('d M H:i') }}</td>
+                <td style="text-transform: capitalize;">{{ $log->jenis_modul }}</td>
+                <td>Kelas {{ $log->tingkat_kelas }}</td>
+                <td>{{ $log->nilai_target }}</td>
+                <td>{{ $log->apakah_benar ? '✓ Hebat!' : '↺ Sedikit lagi' }}</td>
+                <td>★ {{ $log->bintang_didapat }}</td>
               </tr>
             @endforeach
           </tbody>

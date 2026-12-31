@@ -7,27 +7,29 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LearningMaterial extends Model
 {
+    protected $table = 'materi_belajar';
+
     protected $fillable = [
-        'grade_level',
-        'category',
-        'letter',
-        'title',
-        'content_text',
-        'phonetic_hint',
-        'example_sentence',
-        'order_index',
+        'tingkat_kelas',
+        'kategori',
+        'huruf',
+        'judul',
+        'teks_materi',
+        'cara_baca',
+        'contoh_kalimat',
+        'urutan',
     ];
 
     protected function casts(): array
     {
         return [
-            'grade_level' => 'integer',
-            'order_index' => 'integer',
+            'tingkat_kelas' => 'integer',
+            'urutan' => 'integer',
         ];
     }
 
     public function practiceLogs(): HasMany
     {
-        return $this->hasMany(PracticeLog::class);
+        return $this->hasMany(PracticeLog::class, 'materi_belajar_id');
     }
 }

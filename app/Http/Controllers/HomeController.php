@@ -21,16 +21,18 @@ class HomeController extends Controller
             ? max(1, min(6, (int) $request->input('grade')))
             : null;
 
+        $progress = $progressService->summary();
+
         $assignments = Assignment::query()
-            ->with('teacher:id,name,school_name')
-            ->when($grade, fn ($q) => $q->where('grade_level', $grade))
-            ->orderByRaw("CASE WHEN status = 'aktif' THEN 0 ELSE 1 END")
-            ->orderBy('due_date')
+            ->with('teacher:id,nama,nama_sekolah')
+            ->when($grade, fn ($q) => $q->where('tingkat_kelas', $grade))
+            ->orderByRaw("CASE WHEN status = 'terlambat' THEN 0 WHEN status = 'belum_dikerjakan' THEN 1 ELSE 2 END")
+            ->orderBy('batas_waktu')
             ->get();
 
         $activeAssignment = $assignments->first();
         $materialsCount = LearningMaterial::query()
-            ->when($grade, fn ($q) => $q->where('grade_level', $grade))
+            ->when($grade, fn ($q) => $q->where('tingkat_kelas', $grade))
             ->count();
 
         return view('home', [
@@ -39,7 +41,7 @@ class HomeController extends Controller
             'assignments' => $assignments,
             'activeAssignment' => $activeAssignment,
             'materialsCount' => $materialsCount,
-            'progress' => $progressService->summary(),
+            'progress' => $progress,
         ]);
     }
 }

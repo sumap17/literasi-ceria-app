@@ -13,37 +13,78 @@ class LiteracyProgressService
     public const DAILY_MISSION_TARGET = 5;
 
     /**
-     * Hitung ringkasan progres nyata dari tabel practice_logs, badges, dan app_notifications.
+     * Periksa tugas yang melewati batas_waktu dan ubah status menjadi "terlambat"
+     * beserta notifikasi otomatis sesuai PRD FR-10 & FR-11.
+     */
+    public function syncOverdueAssignments(): void
+    {
+        $overdueAssignments = Assignment::query()
+            ->where('status', 'belum_dikerjakan')
+            ->whereNotNull('batas_waktu')
+            ->whereDate('batas_waktu', '<', Carbon::today())
+            ->get();
+
+        foreach ($overdueAssignments as $assignment) {
+            $assignment->update(['status' => 'terlambat']);
+
+            $alreadyNotified = AppNotification::query()
+                ->where('tugas_kelas_id', $assignment->id)
+                ->where('jenis', 'terlambat')
+                ->exists();
+
+            if (! $alreadyNotified) {
+                AppNotification::create([
+                    'tugas_kelas_id' => $assignment->id,
+                    'penerima' => 'semua',
+                    'jenis' => 'terlambat',
+                    'judul' => "⚠️ Tugas Melewati Batas Waktu: {$assignment->judul}",
+                    'pesan' => "Tugas Kelas {$assignment->tingkat_kelas} \"{$assignment->judul}\" telah melewati batas waktu ({$assignment->batas_waktu?->format('d M Y')}). Yuk segera selesaikan!",
+                    'sudah_dibaca' => false,
+                    'terkirim_fcm' => false,
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Hitung ringkasan progres nyata dari tabel riwayat_latihan, lencana, dan notifikasi.
      */
     public function summary(?string $moduleFilter = null, ?int $gradeFilter = null): array
     {
+        $this->syncOverdueAssignments();
+
         $baseQuery = PracticeLog::query()
-            ->when($moduleFilter, fn ($q) => $q->where('module_type', $moduleFilter))
-            ->when($gradeFilter, fn ($q) => $q->where('grade_level', $gradeFilter));
+            ->when($moduleFilter, fn ($q) => $q->where('jenis_modul', $moduleFilter))
+            ->when($gradeFilter, fn ($q) => $q->where('tingkat_kelas', $gradeFilter));
 
-        $totalStars = (int) (clone $baseQuery)->sum('stars_earned');
+        $totalStars = (int) (clone $baseQuery)->sum('bintang_didapat');
         $todayStars = (int) PracticeLog::query()
-            ->whereDate('practiced_at', Carbon::today())
-            ->sum('stars_earned');
+            ->when($gradeFilter, fn ($q) => $q->where('tingkat_kelas', $gradeFilter))
+            ->whereDate('waktu_latihan', Carbon::today())
+            ->sum('bintang_didapat');
 
-        $totalCorrect = (int) (clone $baseQuery)->where('is_correct', true)->count();
+        $totalCorrect = (int) (clone $baseQuery)->where('apakah_benar', true)->count();
         $totalAttempts = (int) (clone $baseQuery)->count();
         $membacaCorrect = (int) PracticeLog::query()
-            ->where('module_type', 'membaca')
-            ->where('is_correct', true)
+            ->when($gradeFilter, fn ($q) => $q->where('tingkat_kelas', $gradeFilter))
+            ->where('jenis_modul', 'membaca')
+            ->where('apakah_benar', true)
             ->count();
         $menulisCorrect = (int) PracticeLog::query()
-            ->where('module_type', 'menulis')
-            ->where('is_correct', true)
+            ->when($gradeFilter, fn ($q) => $q->where('tingkat_kelas', $gradeFilter))
+            ->where('jenis_modul', 'menulis')
+            ->where('apakah_benar', true)
             ->count();
         $gameCorrect = (int) PracticeLog::query()
-            ->where('module_type', 'game')
-            ->where('is_correct', true)
+            ->when($gradeFilter, fn ($q) => $q->where('tingkat_kelas', $gradeFilter))
+            ->where('jenis_modul', 'game')
+            ->where('apakah_benar', true)
             ->count();
 
         $masteredLetters = PracticeLog::query()
-            ->where('is_correct', true)
-            ->pluck('target_value')
+            ->when($gradeFilter, fn ($q) => $q->where('tingkat_kelas', $gradeFilter))
+            ->where('apakah_benar', true)
+            ->pluck('nilai_target')
             ->map(fn ($v) => strtoupper(mb_substr(trim((string) $v), 0, 1)))
             ->filter(fn ($ch) => preg_match('/^[A-Z]$/', $ch) === 1)
             ->unique()
@@ -51,10 +92,10 @@ class LiteracyProgressService
             ->values()
             ->all();
 
-        $streakDays = $this->calculateStreakDays();
+        $streakDays = $this->calculateStreakDays($gradeFilter);
         $weeklyStars = $this->weeklyStarsSeries($moduleFilter, $gradeFilter);
         $badges = $this->evaluateBadges($totalStars, $membacaCorrect, $menulisCorrect, $gameCorrect);
-        $unreadNotifications = AppNotification::query()->where('is_read', false)->count();
+        $unreadNotifications = AppNotification::query()->where('sudah_dibaca', false)->count();
 
         return [
             'total_stars' => $totalStars,
@@ -77,12 +118,50 @@ class LiteracyProgressService
     }
 
     /**
-     * Hitung hari beruntun (streak) berdasarkan tanggal practiced_at di database.
+     * Papan Peringkat Kelas 1–6 berdasarkan akumulasi bintang nyata (PRD FR-09).
      */
-    public function calculateStreakDays(): int
+    public function classLeaderboard(): array
+    {
+        $rows = PracticeLog::query()
+            ->selectRaw('tingkat_kelas, SUM(bintang_didapat) as total_bintang, SUM(CASE WHEN apakah_benar = 1 THEN 1 ELSE 0 END) as total_benar')
+            ->groupBy('tingkat_kelas')
+            ->get()
+            ->keyBy('tingkat_kelas');
+
+        $board = [];
+        for ($grade = 1; $grade <= 6; $grade++) {
+            $row = $rows->get($grade);
+            $board[] = [
+                'tingkat_kelas' => $grade,
+                'nama_kelas' => "Kelas {$grade}",
+                'total_bintang' => (int) ($row->total_bintang ?? 0),
+                'total_benar' => (int) ($row->total_benar ?? 0),
+            ];
+        }
+
+        usort($board, function (array $a, array $b) {
+            if ($b['total_bintang'] !== $a['total_bintang']) {
+                return $b['total_bintang'] <=> $a['total_bintang'];
+            }
+
+            return $a['tingkat_kelas'] <=> $b['tingkat_kelas'];
+        });
+
+        return array_values(array_map(function (array $item, int $index) {
+            $item['peringkat'] = $index + 1;
+
+            return $item;
+        }, $board, array_keys($board)));
+    }
+
+    /**
+     * Hitung hari beruntun (streak) berdasarkan tanggal waktu_latihan di database.
+     */
+    public function calculateStreakDays(?int $gradeFilter = null): int
     {
         $dates = PracticeLog::query()
-            ->selectRaw('DATE(practiced_at) as d')
+            ->when($gradeFilter, fn ($q) => $q->where('tingkat_kelas', $gradeFilter))
+            ->selectRaw('DATE(waktu_latihan) as d')
             ->distinct()
             ->orderByDesc('d')
             ->pluck('d')
@@ -127,10 +206,10 @@ class LiteracyProgressService
         for ($i = 6; $i >= 0; $i--) {
             $day = Carbon::today()->subDays($i);
             $stars = (int) PracticeLog::query()
-                ->whereDate('practiced_at', $day)
-                ->when($moduleFilter, fn ($q) => $q->where('module_type', $moduleFilter))
-                ->when($gradeFilter, fn ($q) => $q->where('grade_level', $gradeFilter))
-                ->sum('stars_earned');
+                ->whereDate('waktu_latihan', $day)
+                ->when($moduleFilter, fn ($q) => $q->where('jenis_modul', $moduleFilter))
+                ->when($gradeFilter, fn ($q) => $q->where('tingkat_kelas', $gradeFilter))
+                ->sum('bintang_didapat');
 
             if ($stars > $maxStars) {
                 $maxStars = $stars;
@@ -162,7 +241,7 @@ class LiteracyProgressService
             ->orderBy('id')
             ->get()
             ->map(function (Badge $badge) use ($totalStars, $membaca, $menulis, $game) {
-                $current = match ($badge->requirement_type) {
+                $current = match ($badge->jenis_syarat) {
                     'stars' => $totalStars,
                     'membaca' => $membaca,
                     'menulis' => $menulis,
@@ -171,12 +250,12 @@ class LiteracyProgressService
                     default => 0,
                 };
 
-                $earned = $current >= $badge->requirement_value;
-                $remaining = max(0, $badge->requirement_value - $current);
+                $earned = $current >= $badge->nilai_syarat;
+                $remaining = max(0, $badge->nilai_syarat - $current);
 
                 $statusText = $earned
                     ? 'Sudah didapat'
-                    : match ($badge->requirement_type) {
+                    : match ($badge->jenis_syarat) {
                         'stars' => "Butuh {$remaining} bintang lagi",
                         'membaca' => "Baca {$remaining} lagi",
                         'menulis' => "Tulis {$remaining} lagi",
@@ -187,13 +266,13 @@ class LiteracyProgressService
 
                 return [
                     'id' => $badge->id,
-                    'code' => $badge->code,
-                    'name' => $badge->name,
-                    'description' => $badge->description,
-                    'icon' => $badge->icon,
+                    'code' => $badge->kode,
+                    'name' => $badge->nama,
+                    'description' => $badge->deskripsi,
+                    'icon' => $badge->ikon,
                     'earned' => $earned,
                     'current' => $current,
-                    'target' => $badge->requirement_value,
+                    'target' => $badge->nilai_syarat,
                     'status_text' => $statusText,
                 ];
             })
@@ -201,35 +280,37 @@ class LiteracyProgressService
     }
 
     /**
-     * Perbarui progres tugas guru aktif ketika siswa menyelesaikan latihan benar.
+     * Perbarui progres tugas guru ketika siswa menyelesaikan latihan benar.
      */
     public function recordAssignmentProgress(?int $assignmentId, string $moduleType, int $gradeLevel): ?Assignment
     {
         $assignment = $assignmentId
             ? Assignment::find($assignmentId)
             : Assignment::query()
-                ->where('status', 'aktif')
-                ->where('grade_level', $gradeLevel)
+                ->whereIn('status', ['belum_dikerjakan', 'terlambat'])
+                ->where('tingkat_kelas', $gradeLevel)
                 ->where(function ($q) use ($moduleType) {
-                    $q->where('module_type', 'semua')->orWhere('module_type', $moduleType);
+                    $q->where('jenis_modul', 'semua')->orWhere('jenis_modul', $moduleType);
                 })
-                ->orderBy('due_date')
+                ->orderBy('batas_waktu')
                 ->first();
 
         if (! $assignment || $assignment->status === 'selesai') {
             return $assignment;
         }
 
-        $assignment->completed_count = min($assignment->target_count, $assignment->completed_count + 1);
-        if ($assignment->completed_count >= $assignment->target_count) {
+        $assignment->jumlah_selesai = min($assignment->jumlah_target, $assignment->jumlah_selesai + 1);
+        if ($assignment->jumlah_selesai >= $assignment->jumlah_target) {
             $assignment->status = 'selesai';
 
             AppNotification::create([
-                'assignment_id' => $assignment->id,
-                'type' => 'prestasi',
-                'title' => '🎉 Tugas Selesai!',
-                'message' => "Hebat! Tugas \"{$assignment->title}\" sudah tuntas ({$assignment->completed_count} dari {$assignment->target_count}).",
-                'is_read' => false,
+                'tugas_kelas_id' => $assignment->id,
+                'penerima' => 'semua',
+                'jenis' => 'prestasi',
+                'judul' => '🎉 Tugas Selesai!',
+                'pesan' => "Hebat! Tugas \"{$assignment->judul}\" sudah tuntas ({$assignment->jumlah_selesai} dari {$assignment->jumlah_target}).",
+                'sudah_dibaca' => false,
+                'terkirim_fcm' => false,
             ]);
         }
         $assignment->save();

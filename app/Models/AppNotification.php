@@ -7,23 +7,28 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AppNotification extends Model
 {
+    protected $table = 'notifikasi';
+
     protected $fillable = [
-        'assignment_id',
-        'type',
-        'title',
-        'message',
-        'is_read',
+        'tugas_kelas_id',
+        'penerima',
+        'jenis',
+        'judul',
+        'pesan',
+        'sudah_dibaca',
+        'terkirim_fcm',
     ];
 
     protected function casts(): array
     {
         return [
-            'is_read' => 'boolean',
+            'sudah_dibaca' => 'boolean',
+            'terkirim_fcm' => 'boolean',
         ];
     }
 
     public function assignment(): BelongsTo
     {
-        return $this->belongsTo(Assignment::class);
+        return $this->belongsTo(Assignment::class, 'tugas_kelas_id');
     }
 }

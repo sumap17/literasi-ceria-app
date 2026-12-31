@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Assignment;
+use App\Models\Kelas;
 use App\Models\LearningMaterial;
 use App\Models\PracticeLog;
 use App\Services\HandwritingAiService;
@@ -21,17 +22,17 @@ class ActivityController extends Controller
         $search = $request->filled('search') ? trim((string) $request->input('search')) : null;
 
         $materials = LearningMaterial::query()
-            ->when($grade, fn ($q) => $q->where('grade_level', $grade))
-            ->when($category, fn ($q) => $q->where('category', $category))
+            ->when($grade, fn ($q) => $q->where('tingkat_kelas', $grade))
+            ->when($category, fn ($q) => $q->where('kategori', $category))
             ->when($search, function ($q) use ($search) {
                 $q->where(function ($inner) use ($search) {
-                    $inner->where('letter', 'like', "%{$search}%")
-                        ->orWhere('title', 'like', "%{$search}%")
-                        ->orWhere('content_text', 'like', "%{$search}%")
-                        ->orWhere('example_sentence', 'like', "%{$search}%");
+                    $inner->where('huruf', 'like', "%{$search}%")
+                        ->orWhere('judul', 'like', "%{$search}%")
+                        ->orWhere('teks_materi', 'like', "%{$search}%")
+                        ->orWhere('contoh_kalimat', 'like', "%{$search}%");
                 });
             })
-            ->orderBy('order_index')
+            ->orderBy('urutan')
             ->get();
 
         return view('activities.membaca', [
@@ -40,25 +41,31 @@ class ActivityController extends Controller
             'selectedCategory' => $category,
             'search' => $search,
             'progress' => $progressService->summary(),
-            'activeAssignment' => Assignment::query()->where('status', 'aktif')->orderBy('due_date')->first(),
+            'activeAssignment' => Assignment::query()
+                ->whereIn('status', ['belum_dikerjakan', 'terlambat'])
+                ->orderBy('batas_waktu')
+                ->first(),
         ]);
     }
 
     public function menulis(Request $request, HandwritingAiService $aiService, LiteracyProgressService $progressService): View
     {
         $letters = LearningMaterial::query()
-            ->orderBy('order_index')
+            ->orderBy('urutan')
             ->get();
 
         $selectedLetter = strtoupper((string) $request->input('huruf', 'B'));
-        $currentMaterial = $letters->firstWhere('letter', $selectedLetter) ?? $letters->first();
+        $currentMaterial = $letters->firstWhere('huruf', $selectedLetter) ?? $letters->first();
 
         return view('activities.menulis', [
             'letters' => $letters,
             'currentMaterial' => $currentMaterial,
             'aiStatus' => $aiService->status(),
             'progress' => $progressService->summary(),
-            'activeAssignment' => Assignment::query()->where('status', 'aktif')->orderBy('due_date')->first(),
+            'activeAssignment' => Assignment::query()
+                ->whereIn('status', ['belum_dikerjakan', 'terlambat'])
+                ->orderBy('batas_waktu')
+                ->first(),
         ]);
     }
 
@@ -69,19 +76,22 @@ class ActivityController extends Controller
             : null;
 
         $materials = LearningMaterial::query()
-            ->when($grade, fn ($q) => $q->where('grade_level', $grade))
-            ->orderBy('order_index')
+            ->when($grade, fn ($q) => $q->where('tingkat_kelas', $grade))
+            ->orderBy('urutan')
             ->get();
 
         if ($materials->count() < 4) {
-            $materials = LearningMaterial::query()->orderBy('order_index')->get();
+            $materials = LearningMaterial::query()->orderBy('urutan')->get();
         }
 
         return view('activities.game', [
             'materials' => $materials,
             'selectedGrade' => $grade,
             'progress' => $progressService->summary(),
-            'activeAssignment' => Assignment::query()->where('status', 'aktif')->orderBy('due_date')->first(),
+            'activeAssignment' => Assignment::query()
+                ->whereIn('status', ['belum_dikerjakan', 'terlambat'])
+                ->orderBy('batas_waktu')
+                ->first(),
         ]);
     }
 
@@ -89,6 +99,7 @@ class ActivityController extends Controller
     {
         return view('pages.prestasi', [
             'progress' => $progressService->summary(),
+            'leaderboard' => $progressService->classLeaderboard(),
         ]);
     }
 
@@ -99,22 +110,27 @@ class ActivityController extends Controller
             ? (int) $request->input('grade')
             : null;
 
+        $progress = $progressService->summary($module, $grade);
+
         $recentLogs = PracticeLog::query()
-            ->when($module, fn ($q) => $q->where('module_type', $module))
-            ->when($grade, fn ($q) => $q->where('grade_level', $grade))
-            ->latest('practiced_at')
+            ->when($module, fn ($q) => $q->where('jenis_modul', $module))
+            ->when($grade, fn ($q) => $q->where('tingkat_kelas', $grade))
+            ->latest('waktu_latihan')
             ->limit(12)
             ->get();
 
         $assignments = Assignment::query()
-            ->when($grade, fn ($q) => $q->where('grade_level', $grade))
-            ->orderBy('due_date')
+            ->when($grade, fn ($q) => $q->where('tingkat_kelas', $grade))
+            ->orderBy('batas_waktu')
             ->get();
 
+        $kelasList = Kelas::query()->orderBy('tingkat_kelas')->get();
+
         return view('pages.laporan', [
-            'progress' => $progressService->summary($module, $grade),
+            'progress' => $progress,
             'recentLogs' => $recentLogs,
             'assignments' => $assignments,
+            'kelasList' => $kelasList,
             'selectedModule' => $module,
             'selectedGrade' => $grade,
         ]);

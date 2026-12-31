@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Sekolah;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -56,7 +57,7 @@ class TeacherAuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:100'],
             'school_name' => ['required', 'string', 'min:3', 'max:120'],
-            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:150', 'unique:pengguna,email'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ], [
             'name.required' => 'Nama lengkap guru wajib diisi.',
@@ -67,10 +68,13 @@ class TeacherAuthController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi belum cocok.',
         ]);
 
+        $sekolah = Sekolah::firstOrCreate(['nama_sekolah' => $validated['school_name']]);
+
         $user = User::create([
-            'name' => $validated['name'],
-            'school_name' => $validated['school_name'],
-            'role' => 'guru',
+            'sekolah_id' => $sekolah->id,
+            'nama' => $validated['name'],
+            'nama_sekolah' => $sekolah->nama_sekolah,
+            'peran' => 'guru',
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);

@@ -11,23 +11,23 @@ class MaterialApiController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = LearningMaterial::query()->orderBy('order_index');
+        $query = LearningMaterial::query()->orderBy('urutan');
 
         if ($request->filled('grade') && is_numeric($request->input('grade'))) {
-            $query->where('grade_level', (int) $request->input('grade'));
+            $query->where('tingkat_kelas', (int) $request->input('grade'));
         }
 
         if ($request->filled('category')) {
-            $query->where('category', (string) $request->input('category'));
+            $query->where('kategori', (string) $request->input('category'));
         }
 
         if ($request->filled('search')) {
             $term = trim((string) $request->input('search'));
             $query->where(function ($q) use ($term) {
-                $q->where('letter', 'like', "%{$term}%")
-                    ->orWhere('title', 'like', "%{$term}%")
-                    ->orWhere('content_text', 'like', "%{$term}%")
-                    ->orWhere('example_sentence', 'like', "%{$term}%");
+                $q->where('huruf', 'like', "%{$term}%")
+                    ->orWhere('judul', 'like', "%{$term}%")
+                    ->orWhere('teks_materi', 'like', "%{$term}%")
+                    ->orWhere('contoh_kalimat', 'like', "%{$term}%");
             });
         }
 

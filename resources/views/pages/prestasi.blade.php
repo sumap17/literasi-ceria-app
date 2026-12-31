@@ -7,8 +7,8 @@
     <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
       <a href="{{ route('home') }}" class="lc-back-btn">‹ Kembali</a>
       <div>
-        <h1 style="font-size: 1.9rem;">🏆 Prestasi</h1>
-        <p style="color: var(--ink-muted); font-size: 0.92rem;">Kumpulkan bintang dan buka semua 5 lencana!</p>
+        <h1 style="font-size: 1.9rem;">🏆 Prestasi &amp; Peringkat</h1>
+        <p style="color: var(--ink-muted); font-size: 0.92rem;">Kumpulkan bintang, buka 5 lencana, dan lihat peringkat kelas!</p>
       </div>
     </div>
     <span class="lc-star-pill">★ {{ $progress['total_stars'] }}</span>
@@ -29,7 +29,7 @@
     </div>
   </section>
 
-  <!-- 5 Lencana Resmi Dinamis dari Database -->
+  <!-- 5 Lencana Resmi Dinamis dari Database (PRD FR-09) -->
   <section class="lc-sub-tiles" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); margin-top: 0;">
     @foreach ($progress['badges'] as $badge)
       <article class="lc-card" style="text-align: center; border-color: {{ $badge['earned'] ? 'var(--teal)' : 'var(--teal-border)' }};">
@@ -43,5 +43,33 @@
         </span>
       </article>
     @endforeach
+  </section>
+
+  <!-- Papan Peringkat Kelas 1–6 (Data Nyata dari tabel riwayat_latihan — PRD FR-09) -->
+  <section class="lc-card">
+    <div class="lc-card-head">
+      <h2 style="font-size: 1.4rem;">🏅 Papan Peringkat Kelas (SD Kelas 1–6)</h2>
+      <span class="lc-card-meta" style="margin-bottom: 0;">Akumulasi bintang nyata</span>
+    </div>
+    <div class="leaderboard-list">
+      @foreach ($leaderboard as $row)
+        <div class="leaderboard-row {{ $row['peringkat'] === 1 && $row['total_bintang'] > 0 ? 'is-top' : '' }}">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span class="leaderboard-rank">
+              @if ($row['peringkat'] === 1) 🥇
+              @elseif ($row['peringkat'] === 2) 🥈
+              @elseif ($row['peringkat'] === 3) 🥉
+              @else #{{ $row['peringkat'] }}
+              @endif
+            </span>
+            <div>
+              <div style="font-family: var(--font-display); font-size: 1.1rem;">{{ $row['nama_kelas'] }}</div>
+              <div style="font-size: 0.82rem; color: var(--ink-muted);">{{ $row['total_benar'] }} latihan benar</div>
+            </div>
+          </div>
+          <span class="lc-star-pill" style="padding: 6px 14px; font-size: 0.92rem;">★ {{ $row['total_bintang'] }}</span>
+        </div>
+      @endforeach
+    </div>
   </section>
 @endsection

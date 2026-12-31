@@ -6,14 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('sekolah', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('nama_sekolah');
+            $table->string('npsn', 30)->nullable();
+            $table->string('alamat')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('pengguna', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('sekolah_id')->nullable()->constrained('sekolah')->nullOnDelete();
+            $table->string('nama');
+            $table->string('nama_sekolah')->nullable();
+            $table->string('peran', 30)->default('guru');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
@@ -37,13 +45,11 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('pengguna');
+        Schema::dropIfExists('sekolah');
     }
 };

@@ -23,7 +23,7 @@
     <span id="fb-stars" class="lc-star-pill" style="padding: 6px 14px; font-size: 0.95rem;">+1 ★</span>
   </div>
 
-  <!-- Pilih 4 Mini-Games Resmi -->
+  <!-- Pilih 4 Mini-Games Resmi (PRD FR-07) -->
   <div class="game-tabs" role="tablist">
     <button type="button" class="game-tab-btn is-active" data-game="tangkap_huruf">🎯 Tangkap Huruf</button>
     <button type="button" class="game-tab-btn" data-game="susun_kata">🧩 Susun Kata</button>
@@ -71,12 +71,7 @@
   }
 
   function speak(text) {
-    if (!('speechSynthesis' in window) || !text) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'id-ID';
-    u.rate = 0.9;
-    window.speechSynthesis.speak(u);
+    if (window.lcSpeak) window.lcSpeak(text);
   }
 
   async function saveResult(targetValue, submittedValue, isCorrect) {
@@ -84,23 +79,23 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
       body: JSON.stringify({
-        learning_material_id: currentItem?.id || null,
-        assignment_id: assignmentId,
-        mode: 'bebas',
-        grade_level: currentItem?.grade_level || 1,
-        module_type: 'game',
-        game_type: currentGame,
-        target_value: targetValue,
-        submitted_value: submittedValue,
-        is_correct: isCorrect
+        materi_belajar_id: currentItem?.id || null,
+        tugas_kelas_id: assignmentId,
+        mode_belajar: 'bebas',
+        tingkat_kelas: currentItem?.tingkat_kelas || 1,
+        jenis_modul: 'game',
+        jenis_game: currentGame,
+        nilai_target: targetValue,
+        jawaban_siswa: submittedValue,
+        apakah_benar: isCorrect
       })
     });
     const data = await res.json();
     toast.classList.add('is-show');
-    toast.classList.toggle('is-retry', !data.is_correct);
-    fbHead.textContent = (data.is_correct ? '🌟 ' : '💛 ') + data.headline;
+    toast.classList.toggle('is-retry', !data.apakah_benar);
+    fbHead.textContent = (data.apakah_benar ? '🌟 ' : '💛 ') + data.headline;
     fbMsg.textContent = data.feedback;
-    fbStars.textContent = data.is_correct ? '+' + data.stars_earned + ' ★' : 'Coba lagi';
+    fbStars.textContent = data.apakah_benar ? '+' + data.bintang_didapat + ' ★' : 'Coba lagi';
     if (starPill && data.progress) starPill.textContent = '★ ' + data.progress.total_stars;
   }
 
@@ -116,27 +111,27 @@
     if (!currentItem) return;
 
     if (currentGame === 'tangkap_huruf') {
-      promptEl.textContent = `🎯 Tangkap huruf "${currentItem.letter}"!`;
-      subEl.textContent = `Seperti kata "${currentItem.content_text}"`;
-      currentSpeakText = `Tangkap huruf ${currentItem.letter}, seperti ${currentItem.content_text}`;
+      promptEl.textContent = `🎯 Tangkap huruf "${currentItem.huruf}"!`;
+      subEl.textContent = `Seperti kata "${currentItem.teks_materi}"`;
+      currentSpeakText = `Tangkap huruf ${currentItem.huruf}, seperti ${currentItem.teks_materi}`;
       const choices = shuffle([currentItem, ...pool.slice(1, 5)]);
       choices.forEach((c) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'game-opt-btn';
-        b.textContent = c.letter;
+        b.textContent = c.huruf;
         b.onclick = async () => {
-          const ok = c.letter === currentItem.letter;
-          await saveResult(currentItem.letter, c.letter, ok);
+          const ok = c.huruf === currentItem.huruf;
+          await saveResult(currentItem.huruf, c.huruf, ok);
           if (ok) setTimeout(loadRound, 700);
         };
         optsEl.appendChild(b);
       });
     } else if (currentGame === 'susun_kata') {
-      const target = currentItem.content_text.toUpperCase();
-      promptEl.textContent = `🧩 Susun kata: "${currentItem.phonetic_hint || currentItem.content_text}"`;
-      subEl.textContent = currentItem.example_sentence || 'Ketuk huruf berurutan!';
-      currentSpeakText = `Susun kata ${currentItem.content_text}`;
+      const target = currentItem.teks_materi.toUpperCase();
+      promptEl.textContent = `🧩 Susun kata: "${currentItem.cara_baca || currentItem.teks_materi}"`;
+      subEl.textContent = currentItem.contoh_kalimat || 'Ketuk huruf berurutan!';
+      currentSpeakText = `Susun kata ${currentItem.teks_materi}`;
       const chars = shuffle(target.split(''));
       chars.forEach((ch) => {
         const b = document.createElement('button');
@@ -167,8 +162,8 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'game-opt-btn';
-        b.textContent = item.letter;
-        b.dataset.pair = item.letter;
+        b.textContent = item.huruf;
+        b.dataset.pair = item.huruf;
         b.onclick = () => {
           document.querySelectorAll('.game-opt-btn.is-selected').forEach((x) => x.classList.remove('is-selected'));
           b.classList.add('is-selected');
@@ -181,10 +176,10 @@
         b.type = 'button';
         b.className = 'game-opt-btn';
         b.style.fontSize = '1.15rem';
-        b.textContent = item.content_text;
+        b.textContent = item.teks_materi;
         b.onclick = async () => {
           if (!selectedPairLetter) return;
-          const ok = selectedPairLetter.dataset.pair === item.letter;
+          const ok = selectedPairLetter.dataset.pair === item.huruf;
           if (ok) {
             selectedPairLetter.classList.remove('is-selected');
             selectedPairLetter.classList.add('is-matched');
@@ -192,29 +187,29 @@
             selectedPairLetter = null;
             matchedPairs++;
             if (matchedPairs === items.length) {
-              await saveResult(items.map((x) => x.letter).join(','), 'cocok', true);
+              await saveResult(items.map((x) => x.huruf).join(','), 'cocok', true);
               setTimeout(loadRound, 800);
             }
           } else {
-            await saveResult(item.letter, selectedPairLetter.dataset.pair, false);
+            await saveResult(item.huruf, selectedPairLetter.dataset.pair, false);
           }
         };
         optsEl.appendChild(b);
       });
     } else {
-      const masked = '_' + currentItem.content_text.slice(1);
+      const masked = '_' + currentItem.teks_materi.slice(1);
       promptEl.textContent = `🔤 Tebak huruf awal: "${masked}"`;
-      subEl.textContent = currentItem.example_sentence || 'Pilih huruf pertamanya!';
-      currentSpeakText = `Huruf awal dari kata ${currentItem.content_text}`;
+      subEl.textContent = currentItem.contoh_kalimat || 'Pilih huruf pertamanya!';
+      currentSpeakText = `Huruf awal dari kata ${currentItem.teks_materi}`;
       const choices = shuffle([currentItem, ...pool.slice(1, 4)]);
       choices.forEach((c) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'game-opt-btn';
-        b.textContent = c.letter;
+        b.textContent = c.huruf;
         b.onclick = async () => {
-          const ok = c.letter === currentItem.letter;
-          await saveResult(currentItem.content_text, c.letter, ok);
+          const ok = c.huruf === currentItem.huruf;
+          await saveResult(currentItem.teks_materi, c.huruf, ok);
           if (ok) setTimeout(loadRound, 700);
         };
         optsEl.appendChild(b);

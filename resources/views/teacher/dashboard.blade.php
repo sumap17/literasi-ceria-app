@@ -7,7 +7,7 @@
     <div>
       <h1 style="font-size: 1.9rem;">👩‍🏫 Dashboard Guru</h1>
       <p style="color: var(--ink-muted); font-size: 0.94rem;">
-        {{ auth()->user()->name }} · {{ auth()->user()->school_name ?? 'Sekolah Dasar' }} ({{ auth()->user()->email }})
+        {{ auth()->user()->nama }} · {{ auth()->user()->nama_sekolah ?? 'Sekolah Dasar' }} ({{ auth()->user()->email }})
       </p>
     </div>
     <div style="display: flex; gap: 10px; align-items: center;">
@@ -165,11 +165,11 @@
         <tbody>
           @forelse ($assignments as $a)
             <tr>
-              <td>{{ $a->title }}</td>
-              <td>Kelas {{ $a->grade_level }}</td>
-              <td>{{ $a->completed_count }}/{{ $a->target_count }}</td>
-              <td>{{ $a->due_date?->format('d M Y') ?? '-' }}</td>
-              <td style="text-transform: capitalize;">{{ $a->status }}</td>
+              <td>{{ $a->judul }}</td>
+              <td>Kelas {{ $a->tingkat_kelas }}</td>
+              <td>{{ $a->jumlah_selesai }}/{{ $a->jumlah_target }}</td>
+              <td>{{ $a->batas_waktu?->format('d M Y') ?? '-' }}</td>
+              <td><span class="lc-status-pill is-{{ $a->status }}">{{ $a->statusLabel() }}</span></td>
               <td style="display: flex; gap: 6px;">
                 <form method="POST" action="{{ route('guru.tugas.remind', $a) }}">
                   @csrf
@@ -189,4 +189,22 @@
       </table>
     </div>
   </section>
+
+  <!-- Tautan View-Only Orang Tua untuk Dibagikan Guru (PRD FR-03) -->
+  @if ($kelasList->isNotEmpty())
+    <section class="lc-card">
+      <h2 style="font-size: 1.3rem; margin-bottom: 10px;">👨‍👩‍👧 Bagikan Tautan Laporan ke Orang Tua (View-Only)</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        @foreach ($kelasList as $k)
+          <button
+            type="button"
+            class="lc-btn lc-btn-outline lc-btn-sm"
+            data-copy-text="{{ route('orangtua.laporan', $k->token_orang_tua) }}"
+          >
+            📋 Salin {{ $k->nama_kelas }}
+          </button>
+        @endforeach
+      </div>
+    </section>
+  @endif
 @endsection

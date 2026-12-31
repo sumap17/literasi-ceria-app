@@ -6,19 +6,21 @@ use Illuminate\Database\Eloquent\Model;
 
 class Badge extends Model
 {
+    protected $table = 'lencana';
+
     protected $fillable = [
-        'code',
-        'name',
-        'description',
-        'icon',
-        'requirement_type',
-        'requirement_value',
+        'kode',
+        'nama',
+        'deskripsi',
+        'ikon',
+        'jenis_syarat',
+        'nilai_syarat',
     ];
 
     protected function casts(): array
     {
         return [
-            'requirement_value' => 'integer',
+            'nilai_syarat' => 'integer',
         ];
     }
 }

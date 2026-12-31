@@ -1188,3 +1188,74 @@ p {
     grid-template-columns: 1fr;
   }
 }
+
+/* Fitur PRD: Status Tugas, Papan Peringkat Kelas, Pengaturan, Mode Teks Besar, & Mic STT */
+html.lc-large-text {
+  font-size: 18px;
+}
+
+.lc-status-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.lc-status-pill.is-belum_dikerjakan {
+  background: var(--yellow-soft);
+  color: #7A5700;
+}
+
+.lc-status-pill.is-selesai {
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+}
+
+.lc-status-pill.is-terlambat {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--bg-cream);
+  border: 2px solid var(--teal-border);
+}
+
+.leaderboard-row.is-top {
+  background: var(--yellow-soft);
+  border-color: var(--yellow);
+}
+
+.leaderboard-rank {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  min-width: 34px;
+  text-align: center;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1.5px solid var(--teal-border);
+}
+
+.mic-btn.is-listening {
+  background: var(--red);
+  color: #FFFFFF;
+}

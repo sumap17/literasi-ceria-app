@@ -8,7 +8,7 @@
       <a href="{{ route('home') }}" class="lc-back-btn">‹ Kembali</a>
       <div>
         <h1 style="font-size: 1.9rem;">🔔 Pemberitahuan</h1>
-        <p style="color: var(--ink-muted); font-size: 0.92rem;">Tugas baru, pengingat guru, dan pencapaian belajar.</p>
+        <p style="color: var(--ink-muted); font-size: 0.92rem;">Tugas baru, pengingat guru, tugas melewati tenggat, dan pencapaian belajar.</p>
       </div>
     </div>
 
@@ -28,16 +28,16 @@
   @else
     <div style="display: flex; flex-direction: column; gap: 12px;">
       @foreach ($notifications as $notif)
-        <article class="notif-item {{ $notif->is_read ? '' : 'is-unread' }}">
+        <article class="notif-item {{ $notif->sudah_dibaca ? '' : 'is-unread' }}">
           <div>
-            <div style="font-family: var(--font-display); font-size: 1.15rem;">{{ $notif->title }}</div>
-            <p style="font-size: 0.92rem; color: var(--ink-muted); margin-top: 2px;">{{ $notif->message }}</p>
+            <div style="font-family: var(--font-display); font-size: 1.15rem;">{{ $notif->judul }}</div>
+            <p style="font-size: 0.92rem; color: var(--ink-muted); margin-top: 2px;">{{ $notif->pesan }}</p>
             <div style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 4px;">
-              {{ $notif->created_at?->diffForHumans() }} · {{ $notif->is_read ? 'Sudah dibaca' : 'Baru' }}
+              {{ $notif->created_at?->diffForHumans() }} · {{ $notif->sudah_dibaca ? 'Sudah dibaca' : 'Baru' }} · In-App
             </div>
           </div>
 
-          @if (! $notif->is_read)
+          @if (! $notif->sudah_dibaca)
             <form method="POST" action="{{ route('notifikasi.read', $notif) }}">
               @csrf
               <button type="submit" class="lc-btn lc-btn-teal lc-btn-sm">Tandai Dibaca</button>

@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\AppNotification;
 use App\Models\Assignment;
+use App\Models\Kelas;
 use App\Models\LearningMaterial;
 use App\Services\HandwritingAiService;
 use App\Services\LiteracyProgressService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Throwable;
@@ -31,23 +33,28 @@ class TeacherDashboardController extends Controller
         }
 
         $gradeFilter = $request->filled('grade') ? (int) $request->input('grade') : null;
+        $progress = $progressService->summary(null, $gradeFilter);
+
         $assignments = Assignment::query()
-            ->when($gradeFilter, fn ($q) => $q->where('grade_level', $gradeFilter))
+            ->when($gradeFilter, fn ($q) => $q->where('tingkat_kelas', $gradeFilter))
             ->latest()
             ->get();
 
         $materials = LearningMaterial::query()
-            ->when($gradeFilter, fn ($q) => $q->where('grade_level', $gradeFilter))
-            ->orderBy('order_index')
+            ->when($gradeFilter, fn ($q) => $q->where('tingkat_kelas', $gradeFilter))
+            ->orderBy('urutan')
             ->get();
+
+        $kelasList = Kelas::query()->orderBy('tingkat_kelas')->get();
 
         return view('teacher.dashboard', [
             'dbConnected' => $dbConnected,
             'dbName' => $dbName,
             'aiStatus' => $aiService->status(),
-            'progress' => $progressService->summary(null, $gradeFilter),
+            'progress' => $progress,
             'assignments' => $assignments,
             'materials' => $materials,
+            'kelasList' => $kelasList,
             'gradeFilter' => $gradeFilter,
         ]);
     }
@@ -66,33 +73,42 @@ class TeacherDashboardController extends Controller
             'title.required' => 'Judul tugas wajib diisi.',
         ]);
 
+        $kelas = Kelas::query()->where('tingkat_kelas', $validated['grade_level'])->first();
+        $dueDate = ! empty($validated['due_date']) ? Carbon::parse($validated['due_date']) : null;
+        $status = ($dueDate && $dueDate->isPast() && ! $dueDate->isToday())
+            ? 'terlambat'
+            : 'belum_dikerjakan';
+
         $assignment = Assignment::create([
-            'teacher_id' => $request->user()->id,
-            'grade_level' => $validated['grade_level'],
-            'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'target_letters' => $validated['target_letters'] ?? null,
-            'module_type' => $validated['module_type'],
-            'target_count' => $validated['target_count'],
-            'completed_count' => 0,
-            'due_date' => $validated['due_date'] ?? null,
-            'status' => 'aktif',
+            'kelas_id' => $kelas?->id,
+            'guru_id' => $request->user()->id,
+            'tingkat_kelas' => $validated['grade_level'],
+            'judul' => $validated['title'],
+            'deskripsi' => $validated['description'] ?? null,
+            'huruf_target' => $validated['target_letters'] ?? null,
+            'jenis_modul' => $validated['module_type'],
+            'jumlah_target' => $validated['target_count'],
+            'jumlah_selesai' => 0,
+            'batas_waktu' => $dueDate,
+            'status' => $status,
         ]);
 
         AppNotification::create([
-            'assignment_id' => $assignment->id,
-            'type' => 'tugas_baru',
-            'title' => "📌 Tugas Baru Kelas {$assignment->grade_level}: {$assignment->title}",
-            'message' => "{$request->user()->name} menambahkan tugas baru ({$assignment->target_count} latihan). Yuk kerjakan di Mode Kelas!",
-            'is_read' => false,
+            'tugas_kelas_id' => $assignment->id,
+            'penerima' => 'semua',
+            'jenis' => 'tugas_baru',
+            'judul' => "📌 Tugas Baru Kelas {$assignment->tingkat_kelas}: {$assignment->judul}",
+            'pesan' => "{$request->user()->nama} menambahkan tugas baru ({$assignment->jumlah_target} latihan). Yuk kerjakan di Mode Kelas!",
+            'sudah_dibaca' => false,
+            'terkirim_fcm' => false,
         ]);
 
-        return redirect()->route('guru.dashboard')->with('success', "Tugas \"{$assignment->title}\" berhasil dibuat dan notifikasi terkirim!");
+        return redirect()->route('guru.dashboard')->with('success', "Tugas \"{$assignment->judul}\" berhasil dibuat dan notifikasi terkirim!");
     }
 
     public function destroyAssignment(Assignment $assignment): RedirectResponse
     {
-        $title = $assignment->title;
+        $title = $assignment->judul;
         $assignment->delete();
 
         return redirect()->route('guru.dashboard')->with('success', "Tugas \"{$title}\" berhasil dihapus.");
@@ -101,14 +117,16 @@ class TeacherDashboardController extends Controller
     public function sendReminder(Assignment $assignment, Request $request): RedirectResponse
     {
         AppNotification::create([
-            'assignment_id' => $assignment->id,
-            'type' => 'pengingat',
-            'title' => "⏰ Pengingat Tugas: {$assignment->title}",
-            'message' => "{$request->user()->name} mengingatkan: ayo selesaikan \"{$assignment->title}\" ({$assignment->completed_count} dari {$assignment->target_count})!",
-            'is_read' => false,
+            'tugas_kelas_id' => $assignment->id,
+            'penerima' => 'semua',
+            'jenis' => 'pengingat',
+            'judul' => "⏰ Pengingat Tugas: {$assignment->judul}",
+            'pesan' => "{$request->user()->nama} mengingatkan: ayo selesaikan \"{$assignment->judul}\" ({$assignment->jumlah_selesai} dari {$assignment->jumlah_target})!",
+            'sudah_dibaca' => false,
+            'terkirim_fcm' => false,
         ]);
 
-        return redirect()->route('guru.dashboard')->with('success', "Pengingat untuk tugas \"{$assignment->title}\" berhasil dikirim!");
+        return redirect()->route('guru.dashboard')->with('success', "Pengingat untuk tugas \"{$assignment->judul}\" berhasil dikirim!");
     }
 
     public function storeMaterial(Request $request): RedirectResponse
@@ -126,17 +144,17 @@ class TeacherDashboardController extends Controller
         ]);
 
         $letter = strtoupper(trim($validated['letter']));
-        $maxOrder = (int) LearningMaterial::max('order_index');
+        $maxOrder = (int) LearningMaterial::max('urutan');
 
         LearningMaterial::create([
-            'grade_level' => $validated['grade_level'],
-            'category' => $validated['category'],
-            'letter' => $letter,
-            'title' => "Huruf {$letter} — {$validated['content_text']}",
-            'content_text' => $validated['content_text'],
-            'phonetic_hint' => $validated['phonetic_hint'] ?? $validated['content_text'],
-            'example_sentence' => $validated['example_sentence'] ?? null,
-            'order_index' => $maxOrder + 1,
+            'tingkat_kelas' => $validated['grade_level'],
+            'kategori' => $validated['category'],
+            'huruf' => $letter,
+            'judul' => "Huruf {$letter} — {$validated['content_text']}",
+            'teks_materi' => $validated['content_text'],
+            'cara_baca' => $validated['phonetic_hint'] ?? $validated['content_text'],
+            'contoh_kalimat' => $validated['example_sentence'] ?? null,
+            'urutan' => $maxOrder + 1,
         ]);
 
         return redirect()->route('guru.dashboard')->with('success', "Materi \"{$validated['content_text']}\" berhasil ditambahkan!");
@@ -144,7 +162,7 @@ class TeacherDashboardController extends Controller
 
     public function destroyMaterial(LearningMaterial $material): RedirectResponse
     {
-        $title = $material->title;
+        $title = $material->judul;
         $material->delete();
 
         return redirect()->route('guru.dashboard')->with('success', "Materi \"{$title}\" berhasil dihapus.");

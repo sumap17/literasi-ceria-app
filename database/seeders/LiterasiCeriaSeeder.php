@@ -5,7 +5,9 @@ namespace Database\Seeders;
 use App\Models\AppNotification;
 use App\Models\Assignment;
 use App\Models\Badge;
+use App\Models\Kelas;
 use App\Models\LearningMaterial;
+use App\Models\Sekolah;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -15,68 +17,94 @@ class LiterasiCeriaSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Akun Guru Contoh (Khusus Guru — Siswa tetap tanpa login)
-        $teacher = User::firstOrCreate(
+        // 1. Data Sekolah Awal (Sesuai PRD)
+        $sekolah = Sekolah::firstOrCreate(
+            ['nama_sekolah' => 'SDN 1 Harapan Bangsa'],
+            [
+                'npsn' => '20250001',
+                'alamat' => 'Jl. Pendidikan No. 1, Sukabumi',
+            ]
+        );
+
+        // 2. Akun Guru Contoh (Khusus Guru — Siswa tetap tanpa login)
+        $guru = User::firstOrCreate(
             ['email' => 'guru@literasiceria.sch.id'],
             [
-                'name' => 'Ibu Sari Wijaya',
-                'school_name' => 'SDN 1 Harapan Bangsa',
-                'role' => 'guru',
+                'sekolah_id' => $sekolah->id,
+                'nama' => 'Ibu Sari Wijaya',
+                'nama_sekolah' => $sekolah->nama_sekolah,
+                'peran' => 'guru',
                 'password' => Hash::make('guru1234'),
             ]
         );
 
-        // 2. Master 5 Lencana Resmi (Sesuai PRD & Mockup Figma LC 44)
-        $badges = [
+        // 3. Data Kelas 1–6 SD beserta Token Akses View-Only Orang Tua (Sesuai PRD FR-03)
+        $daftarKelas = [];
+        for ($tingkat = 1; $tingkat <= 6; $tingkat++) {
+            $daftarKelas[$tingkat] = Kelas::firstOrCreate(
+                [
+                    'sekolah_id' => $sekolah->id,
+                    'tingkat_kelas' => $tingkat,
+                ],
+                [
+                    'guru_id' => $guru->id,
+                    'nama_kelas' => "Kelas {$tingkat}",
+                    'token_orang_tua' => "ORTU-LC-KELAS-{$tingkat}",
+                ]
+            );
+        }
+
+        // 4. Master 5 Lencana Resmi (Sesuai PRD & Mockup Figma LC 44)
+        $lencanaList = [
             [
-                'code' => 'bintang_pertama',
-                'name' => 'Bintang Pertama',
-                'description' => 'Selesaikan latihan literasi pertamamu!',
-                'icon' => '★',
-                'requirement_type' => 'stars',
-                'requirement_value' => 1,
+                'kode' => 'bintang_pertama',
+                'nama' => 'Bintang Pertama',
+                'deskripsi' => 'Selesaikan latihan literasi pertamamu!',
+                'ikon' => '★',
+                'jenis_syarat' => 'stars',
+                'nilai_syarat' => 1,
             ],
             [
-                'code' => 'pembaca_hebat',
-                'name' => 'Pembaca Hebat',
-                'description' => 'Selesaikan 3 latihan Membaca & Mendengar dengan benar.',
-                'icon' => '📖',
-                'requirement_type' => 'membaca',
-                'requirement_value' => 3,
+                'kode' => 'pembaca_hebat',
+                'nama' => 'Pembaca Hebat',
+                'deskripsi' => 'Selesaikan 3 latihan Membaca & Mendengar dengan benar.',
+                'ikon' => '📖',
+                'jenis_syarat' => 'membaca',
+                'nilai_syarat' => 3,
             ],
             [
-                'code' => 'penulis_cilik',
-                'name' => 'Penulis Cilik',
-                'description' => 'Selesaikan 3 latihan Menulis huruf di layar.',
-                'icon' => '✏️',
-                'requirement_type' => 'menulis',
-                'requirement_value' => 3,
+                'kode' => 'penulis_cilik',
+                'nama' => 'Penulis Cilik',
+                'deskripsi' => 'Selesaikan 3 latihan Menulis huruf di layar.',
+                'ikon' => '✏️',
+                'jenis_syarat' => 'menulis',
+                'nilai_syarat' => 3,
             ],
             [
-                'code' => 'pintar_semua',
-                'name' => 'Pintar Semua',
-                'description' => 'Coba dan selesaikan ketiga modul (Membaca, Menulis, & Game).',
-                'icon' => '🏆',
-                'requirement_type' => 'all_modules',
-                'requirement_value' => 3,
+                'kode' => 'pintar_semua',
+                'nama' => 'Pintar Semua',
+                'deskripsi' => 'Coba dan selesaikan ketiga modul (Membaca, Menulis, & Game).',
+                'ikon' => '🏆',
+                'jenis_syarat' => 'all_modules',
+                'nilai_syarat' => 3,
             ],
             [
-                'code' => 'pemain_hebat',
-                'name' => 'Pemain Hebat',
-                'description' => 'Selesaikan 3 sesi permainan di Main Game.',
-                'icon' => '🎮',
-                'requirement_type' => 'game',
-                'requirement_value' => 3,
+                'kode' => 'pemain_hebat',
+                'nama' => 'Pemain Hebat',
+                'deskripsi' => 'Selesaikan 3 sesi permainan di Main Game.',
+                'ikon' => '🎮',
+                'jenis_syarat' => 'game',
+                'nilai_syarat' => 3,
             ],
         ];
 
-        foreach ($badges as $badge) {
-            Badge::updateOrCreate(['code' => $badge['code']], $badge);
+        foreach ($lencanaList as $item) {
+            Badge::updateOrCreate(['kode' => $item['kode']], $item);
         }
 
-        // 3. Materi Kurikulum Fonik A–Z Bahasa Indonesia (Kelas 1–6 SD)
+        // 5. Materi Kurikulum Fonik A–Z Bahasa Indonesia (Kelas 1–6 SD)
         if (LearningMaterial::count() === 0) {
-            $alphabetData = [
+            $dataAlfabet = [
                 ['A', 'Apel', 'A - pel', 'Ani makan apel merah.', 1, 'huruf'],
                 ['B', 'Buku', 'Bu - ku', 'Budi baca buku baru.', 1, 'huruf'],
                 ['C', 'Ceri', 'Ce - ri', 'Citra suka buah ceri.', 1, 'huruf'],
@@ -105,63 +133,69 @@ class LiterasiCeriaSeeder extends Seeder
                 ['Z', 'Zebra', 'Ze - bra', 'Zebra memiliki belang hitam putih.', 6, 'kalimat'],
             ];
 
-            foreach ($alphabetData as $idx => [$letter, $word, $hint, $sentence, $grade, $category]) {
+            foreach ($dataAlfabet as $idx => [$huruf, $kata, $caraBaca, $kalimat, $kelas, $kategori]) {
                 LearningMaterial::create([
-                    'grade_level' => $grade,
-                    'category' => $category,
-                    'letter' => $letter,
-                    'title' => "Huruf {$letter} — {$word}",
-                    'content_text' => $word,
-                    'phonetic_hint' => $hint,
-                    'example_sentence' => $sentence,
-                    'order_index' => $idx + 1,
+                    'tingkat_kelas' => $kelas,
+                    'kategori' => $kategori,
+                    'huruf' => $huruf,
+                    'judul' => "Huruf {$huruf} — {$kata}",
+                    'teks_materi' => $kata,
+                    'cara_baca' => $caraBaca,
+                    'contoh_kalimat' => $kalimat,
+                    'urutan' => $idx + 1,
                 ]);
             }
         }
 
-        // 4. Tugas Awal dari Guru (Sesuai Mockup Figma LC 11: "Huruf b dan d")
+        // 6. Tugas Awal dari Guru (Sesuai Mockup Figma LC 11 & PRD FR-10)
         if (Assignment::count() === 0) {
-            $assignment1 = Assignment::create([
-                'teacher_id' => $teacher->id,
-                'grade_level' => 1,
-                'title' => 'Huruf b dan d',
-                'description' => 'Latihan membedakan huruf b dan d lewat membaca, menulis, dan main game.',
-                'target_letters' => 'B,D',
-                'module_type' => 'semua',
-                'target_count' => 3,
-                'completed_count' => 0,
-                'due_date' => Carbon::today()->addDays(5),
-                'status' => 'aktif',
+            $tugas1 = Assignment::create([
+                'kelas_id' => $daftarKelas[1]->id,
+                'guru_id' => $guru->id,
+                'tingkat_kelas' => 1,
+                'judul' => 'Huruf b dan d',
+                'deskripsi' => 'Latihan membedakan huruf b dan d lewat membaca, menulis, dan main game.',
+                'huruf_target' => 'B,D',
+                'jenis_modul' => 'semua',
+                'jumlah_target' => 3,
+                'jumlah_selesai' => 0,
+                'batas_waktu' => Carbon::today()->addDays(5),
+                'status' => 'belum_dikerjakan',
             ]);
 
-            $assignment2 = Assignment::create([
-                'teacher_id' => $teacher->id,
-                'grade_level' => 3,
-                'title' => 'Membaca Kata & Kalimat',
-                'description' => 'Baca 3 kata dasar dengan suara lantang lalu coba permainan susun kata.',
-                'target_letters' => 'B,K,S',
-                'module_type' => 'membaca',
-                'target_count' => 3,
-                'completed_count' => 0,
-                'due_date' => Carbon::today()->addDays(7),
-                'status' => 'aktif',
+            $tugas2 = Assignment::create([
+                'kelas_id' => $daftarKelas[3]->id,
+                'guru_id' => $guru->id,
+                'tingkat_kelas' => 3,
+                'judul' => 'Membaca Kata & Kalimat',
+                'deskripsi' => 'Baca 3 kata dasar dengan suara lantang lalu coba permainan susun kata.',
+                'huruf_target' => 'B,K,S',
+                'jenis_modul' => 'membaca',
+                'jumlah_target' => 3,
+                'jumlah_selesai' => 0,
+                'batas_waktu' => Carbon::today()->addDays(7),
+                'status' => 'belum_dikerjakan',
             ]);
 
-            // 5. Notifikasi Awal Terkait Tugas Guru
+            // 7. Notifikasi Awal Terkait Tugas Guru
             AppNotification::create([
-                'assignment_id' => $assignment1->id,
-                'type' => 'tugas_baru',
-                'title' => '📌 Tugas Baru dari Ibu Sari Wijaya',
-                'message' => 'Ayo kerjakan latihan "Huruf b dan d" (0 dari 3) di Mode Kelas!',
-                'is_read' => false,
+                'tugas_kelas_id' => $tugas1->id,
+                'penerima' => 'semua',
+                'jenis' => 'tugas_baru',
+                'judul' => '📌 Tugas Baru dari Ibu Sari Wijaya',
+                'pesan' => 'Ayo kerjakan latihan "Huruf b dan d" (0 dari 3) di Mode Kelas!',
+                'sudah_dibaca' => false,
+                'terkirim_fcm' => false,
             ]);
 
             AppNotification::create([
-                'assignment_id' => $assignment2->id,
-                'type' => 'pengingat',
-                'title' => '🌟 Misi Harian Menunggu',
-                'message' => 'Kumpulkan 5 bintang hari ini dari Membaca, Menulis, atau Main Game!',
-                'is_read' => false,
+                'tugas_kelas_id' => $tugas2->id,
+                'penerima' => 'semua',
+                'jenis' => 'pengingat',
+                'judul' => '🌟 Misi Harian Menunggu',
+                'pesan' => 'Kumpulkan 5 bintang hari ini dari Membaca, Menulis, atau Main Game!',
+                'sudah_dibaca' => false,
+                'terkirim_fcm' => false,
             ]);
         }
     }
