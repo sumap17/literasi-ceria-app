@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ asset('css/literasi-ceria.css') }}" />
+  <link rel="stylesheet" href="/css/literasi-ceria.css?v={{ filemtime(public_path('css/literasi-ceria.css')) }}" />
 </head>
 <body>
   <div class="lc-login-split">
     <div class="lc-login-brand">
-      <img src="{{ asset('images/logo-literasi-ceria.png') }}" alt="Logo resmi Literasi Ceria" width="403" height="428" />
+      <img src="/images/logo-literasi-ceria.png" alt="Logo resmi Literasi Ceria" width="403" height="428" />
       <p>Daftar akun guru untuk mengelola materi kelas, membuat tugas, dan mengirim pengingat.</p>
     </div>
 

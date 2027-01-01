@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ asset('css/literasi-ceria.css') }}" />
+  <link rel="stylesheet" href="/css/literasi-ceria.css?v={{ filemtime(public_path('css/literasi-ceria.css')) }}" />
 </head>
 <body class="@yield('body_class')">
   @hasSection('fullscreen_layout')
@@ -20,7 +20,7 @@
       <aside class="lc-sidebar" aria-label="Menu samping">
         <a href="{{ route('home') }}" class="lc-brand" aria-label="Beranda Literasi Ceria">
           <img
-            src="{{ asset('images/logo-book-only.png') }}"
+            src="/images/logo-book-only.png"
             alt="Logo buku Literasi Ceria"
             width="46"
             height="32"
@@ -86,7 +86,7 @@
     </div>
   @endif
 
-  <script src="{{ asset('js/literasi-ceria.js') }}"></script>
+  <script src="/js/literasi-ceria.js?v={{ filemtime(public_path('js/literasi-ceria.js')) }}"></script>
   @stack('scripts')
 </body>
 </html>
