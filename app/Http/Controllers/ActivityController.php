@@ -20,6 +20,10 @@ class ActivityController extends Controller
             : null;
         $category = $request->filled('category') ? (string) $request->input('category') : null;
         $search = $request->filled('search') ? trim((string) $request->input('search')) : null;
+        $selectedLetter = $request->filled('huruf') ? strtoupper(trim((string) $request->input('huruf'))) : null;
+        $activeTab = $request->input('tab') === 'mendengar' ? 'mendengar' : 'membaca';
+
+        $allMaterials = LearningMaterial::query()->orderBy('urutan')->get();
 
         $materials = LearningMaterial::query()
             ->when($grade, fn ($q) => $q->where('tingkat_kelas', $grade))
@@ -35,12 +39,33 @@ class ActivityController extends Controller
             ->orderBy('urutan')
             ->get();
 
+        $currentMaterial = $selectedLetter
+            ? ($materials->firstWhere('huruf', $selectedLetter) ?? $allMaterials->firstWhere('huruf', $selectedLetter))
+            : $materials->first();
+
+        $currentIndex = 0;
+        $nextMaterial = null;
+        if ($currentMaterial && $materials->isNotEmpty()) {
+            $pos = $materials->search(fn ($m) => $m->id === $currentMaterial->id);
+            $currentIndex = $pos !== false ? $pos + 1 : 1;
+            $nextMaterial = $pos !== false && $pos + 1 < $materials->count()
+                ? $materials->get($pos + 1)
+                : $materials->first();
+        }
+
+        $progress = $progressService->summary();
+
         return view('activities.membaca', [
             'materials' => $materials,
+            'allMaterials' => $allMaterials,
+            'currentMaterial' => $currentMaterial,
+            'currentIndex' => $currentIndex,
+            'nextMaterial' => $nextMaterial,
+            'activeTab' => $activeTab,
             'selectedGrade' => $grade,
             'selectedCategory' => $category,
             'search' => $search,
-            'progress' => $progressService->summary(),
+            'progress' => $progress,
             'activeAssignment' => Assignment::query()
                 ->whereIn('status', ['belum_dikerjakan', 'terlambat'])
                 ->orderBy('batas_waktu')
@@ -54,12 +79,26 @@ class ActivityController extends Controller
             ->orderBy('urutan')
             ->get();
 
-        $selectedLetter = strtoupper((string) $request->input('huruf', 'B'));
+        $selectedLetter = strtoupper((string) $request->input('huruf', 'A'));
         $currentMaterial = $letters->firstWhere('huruf', $selectedLetter) ?? $letters->first();
+        $currentIndex = $currentMaterial
+            ? ((int) $letters->search(fn ($m) => $m->id === $currentMaterial->id) + 1)
+            : 1;
+
+        $masteredWritingLetters = PracticeLog::query()
+            ->where('jenis_modul', 'menulis')
+            ->where('apakah_benar', true)
+            ->pluck('nilai_target')
+            ->map(fn ($v) => strtoupper(mb_substr(trim((string) $v), 0, 1)))
+            ->unique()
+            ->values()
+            ->all();
 
         return view('activities.menulis', [
             'letters' => $letters,
             'currentMaterial' => $currentMaterial,
+            'currentIndex' => $currentIndex,
+            'masteredWritingLetters' => $masteredWritingLetters,
             'aiStatus' => $aiService->status(),
             'progress' => $progressService->summary(),
             'activeAssignment' => Assignment::query()

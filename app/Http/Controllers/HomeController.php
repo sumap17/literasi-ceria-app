@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Assignment;
 use App\Models\LearningMaterial;
+use App\Models\Sekolah;
 use App\Services\LiteracyProgressService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -41,6 +42,7 @@ class HomeController extends Controller
             'assignments' => $assignments,
             'activeAssignment' => $activeAssignment,
             'materialsCount' => $materialsCount,
+            'sekolah' => Sekolah::query()->first(),
             'progress' => $progress,
         ]);
     }

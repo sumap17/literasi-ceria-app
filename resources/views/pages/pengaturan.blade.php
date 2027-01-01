@@ -2,8 +2,16 @@
 
 @section('title', 'Pengaturan — Literasi Ceria')
 
+@section('mobile_header')
+  <header class="lc-mobile-bar">
+    <a href="{{ route('home') }}" class="lc-mobile-back" aria-label="Kembali">‹</a>
+    <span class="lc-mobile-bar-title">Pengaturan</span>
+    <span class="lc-mobile-star">★ {{ $progress['total_stars'] }}</span>
+  </header>
+@endsection
+
 @section('content')
-  <div class="lc-topbar">
+  <div class="lc-topbar lc-desktop-only">
     <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
       <a href="{{ route('home') }}" class="lc-back-btn">‹ Kembali</a>
       <div>

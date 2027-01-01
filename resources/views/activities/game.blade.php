@@ -2,8 +2,16 @@
 
 @section('title', 'Main Game — Literasi Ceria')
 
+@section('mobile_header')
+  <header class="lc-mobile-bar">
+    <a href="{{ route('home') }}" class="lc-mobile-back" aria-label="Kembali">‹</a>
+    <span class="lc-mobile-bar-title">Main Game</span>
+    <a href="{{ route('prestasi') }}" class="lc-mobile-star" id="mobile-star-pill">★ {{ $progress['total_stars'] }}</a>
+  </header>
+@endsection
+
 @section('content')
-  <div class="lc-topbar">
+  <div class="lc-topbar lc-desktop-only">
     <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
       <a href="{{ route('home') }}" class="lc-back-btn">‹ Kembali</a>
       <div>
@@ -30,7 +38,7 @@
   </div>
 
   <section class="game-arena">
-    <div id="game-prompt" style="font-family: var(--font-display); font-size: 1.6rem; margin-bottom: 6px;"></div>
+    <div id="game-prompt" style="font-family: var(--font-display); font-size: 1.55rem; margin-bottom: 6px;"></div>
     <p id="game-sub" style="color: var(--ink-muted); margin-bottom: 14px;"></p>
     <div style="margin-bottom: 12px;">
       <button type="button" id="game-speak-btn" class="lc-btn lc-btn-yellow lc-btn-sm">🔊 Dengar Soal</button>
@@ -63,6 +71,7 @@
   const fbMsg = document.getElementById('fb-message');
   const fbStars = document.getElementById('fb-stars');
   const starPill = document.getElementById('live-star-pill');
+  const mobileStarPill = document.getElementById('mobile-star-pill');
 
   function shuffle(arr) {
     return [...arr].sort(() => Math.random() - 0.5);
@@ -94,7 +103,10 @@
     fbHead.textContent = (data.apakah_benar ? '🌟 ' : '💛 ') + data.headline;
     fbMsg.textContent = data.feedback;
     fbStars.textContent = data.apakah_benar ? '+' + data.bintang_didapat + ' ★' : 'Coba lagi';
-    if (starPill && data.progress) starPill.textContent = '★ ' + data.progress.total_stars;
+    if (data.progress) {
+      if (starPill) starPill.textContent = '★ ' + data.progress.total_stars;
+      if (mobileStarPill) mobileStarPill.textContent = '★ ' + data.progress.total_stars;
+    }
   }
 
   function loadRound() {

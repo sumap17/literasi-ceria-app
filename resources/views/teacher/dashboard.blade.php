@@ -2,8 +2,19 @@
 
 @section('title', 'Dashboard Guru — Literasi Ceria')
 
+@section('mobile_header')
+  <header class="lc-mobile-bar">
+    <a href="{{ route('home') }}" class="lc-mobile-back" aria-label="Kembali">‹</a>
+    <span class="lc-mobile-bar-title">Dashboard Guru</span>
+    <form method="POST" action="{{ route('guru.logout') }}" style="margin: 0;">
+      @csrf
+      <button type="submit" class="lc-mobile-star" style="border: none; cursor: pointer;">Keluar</button>
+    </form>
+  </header>
+@endsection
+
 @section('content')
-  <div class="lc-topbar">
+  <div class="lc-topbar lc-desktop-only">
     <div>
       <h1 style="font-size: 1.9rem;">👩‍🏫 Dashboard Guru</h1>
       <p style="color: var(--ink-muted); font-size: 0.94rem;">
