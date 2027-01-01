@@ -173,6 +173,14 @@
         fbMsg.textContent = data.feedback || 'Jalankan server Python FastAPI terlebih dahulu.';
         fbCandidates.textContent = '';
         fbStars.textContent = 'Offline';
+        if (window.lcShowFeedbackModal) {
+          window.lcShowFeedbackModal({
+            ok: false,
+            title: data.headline || 'Layanan AI Belum Aktif',
+            message: fbMsg.textContent,
+            exampleText: 'Tulis huruf ' + targetLetter + ', seperti pada kata ' + targetWord
+          });
+        }
         return;
       }
 

@@ -59,7 +59,7 @@
 
     iconEl.textContent = ok ? '🌟' : '🤔';
     titleEl.textContent = title || (ok ? 'Hebat!' : 'Sedikit lagi!');
-    msgEl.textContent = message || '';
+    msgEl.textContent = message || (ok ? 'Jawaban kamu tepat sekali!' : 'Jawaban belum tepat. Yuk coba lagi, kamu pasti bisa!');
     subEl.textContent = subtext || '';
     subEl.style.display = subtext ? 'block' : 'none';
 
@@ -93,7 +93,10 @@
     };
 
     modal.onclick = (e) => {
-      if (e.target === modal) closeModal();
+      if (e.target === modal) {
+        closeModal();
+        if (!ok && typeof onRetry === 'function') onRetry();
+      }
     };
   }
 

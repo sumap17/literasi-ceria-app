@@ -2249,6 +2249,13 @@ html.lc-large-text {
   background: #FFFFFF;
 }
 
+.game-slot-box.is-wrong {
+  border-style: solid;
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
 .game-flip-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(96px, 140px));
@@ -2283,6 +2290,13 @@ html.lc-large-text {
   background: #5CC878;
   border-color: #248F5C;
   color: #FFFFFF;
+  font-size: 1.35rem;
+}
+
+.game-flip-card.is-wrong {
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: var(--red);
   font-size: 1.35rem;
 }
 
@@ -2346,7 +2360,12 @@ html.lc-large-text {
 }
 
 .lc-fm-backdrop.is-retry .lc-fm-card {
-  border-color: var(--yellow);
+  border-color: var(--red);
+}
+
+.lc-fm-backdrop.is-retry .lc-fm-hint {
+  background: #FFF0F0;
+  border-color: var(--red);
 }
 
 .lc-fm-icon {

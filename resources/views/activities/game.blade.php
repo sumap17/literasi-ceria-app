@@ -102,7 +102,7 @@
     scoreEl.textContent = 'Skor: ' + sessionScore;
   }
 
-  async function saveResult(targetValue, submittedValue, isCorrect, showModal = true) {
+  async function saveResult(targetValue, submittedValue, isCorrect, customFeedback = '', onRetryCb = null) {
     if (isCorrect) {
       sessionScore++;
     } else {
@@ -111,54 +111,77 @@
     }
     updateHud();
 
-    const res = await fetch('/api/latihan', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
-      body: JSON.stringify({
-        materi_belajar_id: currentItem?.id || null,
-        tugas_kelas_id: assignmentId,
-        mode_belajar: 'bebas',
-        tingkat_kelas: currentItem?.tingkat_kelas || 1,
-        jenis_modul: 'game',
-        jenis_game: currentGame,
-        nilai_target: targetValue,
-        jawaban_siswa: submittedValue,
-        apakah_benar: isCorrect
-      })
-    });
-    const data = await res.json();
-    toast.classList.add('is-show');
-    toast.classList.toggle('is-retry', !data.apakah_benar);
-    fbHead.textContent = (data.apakah_benar ? '🌟 ' : '💛 ') + data.headline;
-    fbMsg.textContent = data.feedback;
-    fbStars.textContent = data.apakah_benar ? '+' + data.bintang_didapat + ' ★' : 'Coba lagi';
+    const fallbackHeadline = isCorrect ? 'Hebat!' : 'Sedikit lagi!';
+    const fallbackMessage = customFeedback || (
+      isCorrect
+        ? `Jawaban untuk "${targetValue}" sudah tepat!`
+        : `Jawaban "${submittedValue}" belum tepat. Coba dengarkan contohnya dan ulangi ya, kamu pasti bisa!`
+    );
 
-    if (data.progress) {
-      if (starPill) starPill.textContent = '★ ' + data.progress.total_stars;
-      if (mobileStarPill) mobileStarPill.textContent = '★ ' + data.progress.total_stars;
+    let headline = fallbackHeadline;
+    let feedback = fallbackMessage;
+    let starsEarned = isCorrect ? 1 : 0;
+
+    try {
+      const res = await fetch('/api/latihan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+        body: JSON.stringify({
+          materi_belajar_id: currentItem?.id || null,
+          tugas_kelas_id: assignmentId,
+          mode_belajar: 'bebas',
+          tingkat_kelas: currentItem?.tingkat_kelas || 1,
+          jenis_modul: 'game',
+          jenis_game: currentGame,
+          nilai_target: String(targetValue),
+          jawaban_siswa: String(submittedValue),
+          apakah_benar: Boolean(isCorrect)
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        headline = data.headline || fallbackHeadline;
+        feedback = customFeedback || data.feedback || fallbackMessage;
+        starsEarned = data.bintang_didapat ?? starsEarned;
+        if (data.progress) {
+          if (starPill) starPill.textContent = '★ ' + data.progress.total_stars;
+          if (mobileStarPill) mobileStarPill.textContent = '★ ' + data.progress.total_stars;
+        }
+      }
+    } catch {
     }
 
-    if (showModal && window.lcShowFeedbackModal) {
+    toast.classList.add('is-show');
+    toast.classList.toggle('is-retry', !isCorrect);
+    fbHead.textContent = (isCorrect ? '🌟 ' : '💛 ') + headline;
+    fbMsg.textContent = feedback;
+    fbStars.textContent = isCorrect ? '+' + starsEarned + ' ★' : 'Coba lagi';
+
+    if (window.lcShowFeedbackModal) {
       window.lcShowFeedbackModal({
-        ok: Boolean(data.apakah_benar),
-        title: data.apakah_benar ? 'Hebat!' : 'Sedikit lagi!',
-        message: data.feedback,
-        stars: data.bintang_didapat,
+        ok: Boolean(isCorrect),
+        title: headline,
+        message: feedback,
+        stars: starsEarned,
         exampleText: currentSpeakText,
         onContinue: () => loadRound(),
         onRetry: () => {
-          if (currentGame === 'susun_kata') loadRound();
+          if (typeof onRetryCb === 'function') {
+            onRetryCb();
+          } else if (currentGame === 'susun_kata') {
+            loadRound();
+          }
         }
       });
     }
   }
 
-  function renderSlots(targetLength) {
+  function renderSlots(targetLength, isWrong = false) {
     slotsEl.innerHTML = '';
     slotsEl.style.display = 'flex';
     for (let i = 0; i < targetLength; i++) {
       const box = document.createElement('div');
-      box.className = 'game-slot-box' + (assembledWord[i] ? ' is-filled' : '');
+      box.className = 'game-slot-box' + (assembledWord[i] ? ' is-filled' : '') + (isWrong ? ' is-wrong' : '');
       box.textContent = assembledWord[i] || '';
       slotsEl.appendChild(box);
     }
@@ -194,7 +217,10 @@
         b.onclick = async () => {
           const ok = c.huruf === currentItem.huruf;
           b.classList.add(ok ? 'is-ok' : 'is-wrong');
-          await saveResult(currentItem.huruf, c.huruf, ok, true);
+          const msg = ok
+            ? `Tepat sekali! Itu huruf "${currentItem.huruf}" seperti pada kata "${currentItem.teks_materi}".`
+            : `Jawaban salah! Kamu memilih huruf "${c.huruf}", padahal yang dicari huruf "${currentItem.huruf}". Coba lagi ya!`;
+          await saveResult(currentItem.huruf, c.huruf, ok, msg, () => b.classList.remove('is-wrong'));
         };
         optsEl.appendChild(b);
       });
@@ -219,7 +245,18 @@
           b.style.opacity = '0.4';
           if (assembledWord.length === target.length) {
             const ok = assembledWord === target;
-            await saveResult(target, assembledWord, ok, true);
+            if (!ok) renderSlots(target.length, true);
+            const msg = ok
+              ? `Hebat! Kamu berhasil menyusun kata "${target}"!`
+              : `Susunan "${assembledWord}" belum tepat! Kata yang benar dimulai huruf "${target[0]}". Yuk susun ulang!`;
+            await saveResult(target, assembledWord, ok, msg, () => {
+              assembledWord = '';
+              renderSlots(target.length);
+              optsEl.querySelectorAll('button').forEach((btn) => {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+              });
+            });
           }
         };
         optsEl.appendChild(b);
@@ -257,26 +294,39 @@
             return;
           }
 
-          const isMatch = firstCard.dataset.pair === card.dataset.pair && firstCard.dataset.kind !== card.dataset.kind;
+          const prev = firstCard;
+          firstCard = null;
+          const isMatch = prev.dataset.pair === card.dataset.pair && prev.dataset.kind !== card.dataset.kind;
           if (isMatch) {
-            firstCard.classList.add('is-matched');
+            prev.classList.add('is-matched');
             card.classList.add('is-matched');
-            firstCard = null;
             matchedPairs++;
             if (matchedPairs === items.length) {
-              await saveResult(items.map((x) => x.huruf).join(','), 'cocok', true, true);
+              await saveResult(
+                items.map((x) => x.huruf).join(','),
+                'cocok',
+                true,
+                'Hebat! Semua pasangan huruf dan kata sudah cocok!'
+              );
             }
           } else {
             lockBoard = true;
-            const prev = firstCard;
-            firstCard = null;
-            setTimeout(() => {
-              prev.classList.remove('is-open');
+            prev.classList.add('is-wrong');
+            card.classList.add('is-wrong');
+            const flipBack = () => {
+              prev.classList.remove('is-open', 'is-wrong');
               prev.textContent = '?';
-              card.classList.remove('is-open');
+              card.classList.remove('is-open', 'is-wrong');
               card.textContent = '?';
               lockBoard = false;
-            }, 650);
+            };
+            await saveResult(
+              prev.dataset.display,
+              card.dataset.display,
+              false,
+              `Belum cocok! "${prev.dataset.display}" dan "${card.dataset.display}" bukan pasangan yang sama. Coba kartu lain ya!`,
+              flipBack
+            );
           }
         };
         optsEl.appendChild(card);
@@ -297,7 +347,10 @@
         b.onclick = async () => {
           const ok = c.huruf === currentItem.huruf;
           b.classList.add(ok ? 'is-ok' : 'is-wrong');
-          await saveResult(currentItem.teks_materi, c.huruf, ok, true);
+          const msg = ok
+            ? `Benar! Kata "${currentItem.teks_materi}" diawali huruf "${currentItem.huruf}".`
+            : `Belum tepat! Kamu memilih "${c.huruf}", padahal "${currentItem.teks_materi}" diawali huruf lain. Dengarkan lagi ya!`;
+          await saveResult(currentItem.teks_materi, c.huruf, ok, msg, () => b.classList.remove('is-wrong'));
         };
         optsEl.appendChild(b);
       });

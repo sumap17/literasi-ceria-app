@@ -226,49 +226,56 @@
     statusLine.className = 'membaca-status-line is-show ' + (ok ? 'is-ok' : 'is-retry');
   }
 
-  async function submitReadingResult({ materialId, gradeLevel, target, submitted, isCorrect, confidence, speakExample }) {
-    const res = await fetch('/api/latihan', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
-      body: JSON.stringify({
-        materi_belajar_id: Number(materialId),
-        tugas_kelas_id: assignmentId,
-        mode_belajar: 'kelas',
-        tingkat_kelas: Number(gradeLevel),
-        jenis_modul: 'membaca',
-        nilai_target: target,
-        jawaban_siswa: submitted,
-        skor_kepercayaan: confidence ?? null,
-        apakah_benar: Boolean(isCorrect)
-      })
-    });
-    const data = await res.json();
-    if (res.ok) {
-      const ok = Boolean(data.apakah_benar);
-      showStatus(
-        ok,
-        ok
-          ? `Hebat! (+${data.bintang_didapat} ★) Suara kamu jelas! Coba kata berikutnya.`
-          : 'Sedikit lagi! Coba dengarkan contoh lalu ulangi ya.'
-      );
-      if (starPill && data.progress) starPill.textContent = '★ ' + data.progress.total_stars;
+  async function submitReadingResult({ materialId, gradeLevel, target, submitted, isCorrect, confidence, speakExample, customWrongMsg }) {
+    const ok = Boolean(isCorrect);
+    const defaultMsg = ok
+      ? `Kata "${target}" dibaca dengan tepat!`
+      : (customWrongMsg || `Jawaban "${submitted}" belum tepat! Coba dengarkan contohnya lalu ulangi ya, kamu pasti bisa!`);
+    let starsEarned = ok ? 1 : 0;
 
-      if (window.lcShowFeedbackModal) {
-        window.lcShowFeedbackModal({
-          ok,
-          title: ok ? 'Hebat!' : 'Sedikit lagi!',
-          message: ok
-            ? `Kata "${target}" dibaca dengan tepat!`
-            : 'Coba dengarkan contoh pelafalannya lalu ulangi. Kamu pasti bisa!',
-          stars: data.bintang_didapat,
-          exampleText: speakExample || target,
-          onContinue: () => {
-            if (nextWordLink) window.location.href = nextWordLink.href;
-          }
-        });
+    try {
+      const res = await fetch('/api/latihan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+        body: JSON.stringify({
+          materi_belajar_id: Number(materialId),
+          tugas_kelas_id: assignmentId,
+          mode_belajar: 'kelas',
+          tingkat_kelas: Number(gradeLevel),
+          jenis_modul: 'membaca',
+          nilai_target: target,
+          jawaban_siswa: submitted,
+          skor_kepercayaan: confidence ?? null,
+          apakah_benar: ok
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        starsEarned = data.bintang_didapat ?? starsEarned;
+        if (starPill && data.progress) starPill.textContent = '★ ' + data.progress.total_stars;
       }
+    } catch {
     }
-    return data;
+
+    showStatus(
+      ok,
+      ok
+        ? `Hebat! (+${starsEarned} ★) Suara kamu jelas! Coba kata berikutnya.`
+        : defaultMsg
+    );
+
+    if (window.lcShowFeedbackModal) {
+      window.lcShowFeedbackModal({
+        ok,
+        title: ok ? 'Hebat!' : 'Sedikit lagi!',
+        message: defaultMsg,
+        stars: starsEarned,
+        exampleText: speakExample || target,
+        onContinue: () => {
+          if (nextWordLink) window.location.href = nextWordLink.href;
+        }
+      });
+    }
   }
 
   document.getElementById('btn-dengar')?.addEventListener('click', (e) => {
@@ -326,12 +333,35 @@
         submitted: spokenRaw || '(tidak terdengar)',
         isCorrect,
         confidence,
-        speakExample: micBtn.dataset.speak
+        speakExample: micBtn.dataset.speak,
+        customWrongMsg: `Terdengar "${spokenRaw || '-'}", belum cocok dengan kata "${micBtn.dataset.word}". Coba dengarkan contoh lalu ucapkan lagi ya!`
       });
     };
 
     recognition.onerror = () => {
-      showStatus(false, 'Suara belum terdengar jelas. Pastikan izin mikrofon aktif lalu coba lagi.');
+      const msg = 'Suara belum terdengar jelas. Pastikan izin mikrofon aktif lalu coba lagi!';
+      showStatus(false, msg);
+      if (window.lcShowFeedbackModal) {
+        window.lcShowFeedbackModal({
+          ok: false,
+          title: 'Sedikit lagi!',
+          message: msg,
+          exampleText: micBtn.dataset.speak
+        });
+      }
+    };
+
+    recognition.onnomatch = () => {
+      const msg = `Suara belum cocok dengan kata "${micBtn.dataset.word}". Yuk dengarkan contoh lalu ucapkan pelan-pelan!`;
+      showStatus(false, msg);
+      if (window.lcShowFeedbackModal) {
+        window.lcShowFeedbackModal({
+          ok: false,
+          title: 'Sedikit lagi!',
+          message: msg,
+          exampleText: micBtn.dataset.speak
+        });
+      }
     };
 
     recognition.onend = () => {
@@ -352,7 +382,8 @@
         target: btn.dataset.target,
         submitted: btn.dataset.word,
         isCorrect: ok,
-        speakExample: btn.dataset.speak
+        speakExample: btn.dataset.speak,
+        customWrongMsg: `Jawaban salah! Kamu memilih "${btn.dataset.word}", belum sesuai dengan suara yang diputar. Dengarkan lagi ya!`
       });
     });
   });
