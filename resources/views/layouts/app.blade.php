@@ -12,7 +12,6 @@
 </head>
 <body>
   <div class="lc-shell">
-    <!-- Sidebar Kiri (#2F7F7F) — Exact Mockup Figma LC 11 & LC 12 -->
     <aside class="lc-sidebar" aria-label="Menu samping">
       <a href="{{ route('home') }}" class="lc-brand" aria-label="Beranda Literasi Ceria">
         <img
@@ -45,7 +44,6 @@
       </div>
     </aside>
 
-    <!-- Konten Utama (#FFF4E0) -->
     <main class="lc-content">
       @if (session('success'))
         <div class="lc-alert-success" role="status">{{ session('success') }}</div>

@@ -16,11 +16,11 @@ return new class extends Migration
             $table->string('judul');
             $table->text('deskripsi')->nullable();
             $table->string('huruf_target', 60)->nullable();
-            $table->string('jenis_modul', 30)->default('semua'); // semua, membaca, menulis, game
+            $table->string('jenis_modul', 30)->default('semua');
             $table->unsignedTinyInteger('jumlah_target')->default(3);
             $table->unsignedTinyInteger('jumlah_selesai')->default(0);
             $table->date('batas_waktu')->nullable();
-            $table->string('status', 25)->default('belum_dikerjakan')->index(); // belum_dikerjakan, selesai, terlambat
+            $table->string('status', 25)->default('belum_dikerjakan')->index();
             $table->timestamps();
         });
     }

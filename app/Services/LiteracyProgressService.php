@@ -12,10 +12,6 @@ class LiteracyProgressService
 {
     public const DAILY_MISSION_TARGET = 5;
 
-    /**
-     * Periksa tugas yang melewati batas_waktu dan ubah status menjadi "terlambat"
-     * beserta notifikasi otomatis sesuai PRD FR-10 & FR-11.
-     */
     public function syncOverdueAssignments(): void
     {
         $overdueAssignments = Assignment::query()
@@ -46,9 +42,6 @@ class LiteracyProgressService
         }
     }
 
-    /**
-     * Hitung ringkasan progres nyata dari tabel riwayat_latihan, lencana, dan notifikasi.
-     */
     public function summary(?string $moduleFilter = null, ?int $gradeFilter = null): array
     {
         $this->syncOverdueAssignments();
@@ -117,9 +110,6 @@ class LiteracyProgressService
         ];
     }
 
-    /**
-     * Papan Peringkat Kelas 1–6 berdasarkan akumulasi bintang nyata (PRD FR-09).
-     */
     public function classLeaderboard(): array
     {
         $rows = PracticeLog::query()
@@ -154,9 +144,6 @@ class LiteracyProgressService
         }, $board, array_keys($board)));
     }
 
-    /**
-     * Hitung hari beruntun (streak) berdasarkan tanggal waktu_latihan di database.
-     */
     public function calculateStreakDays(?int $gradeFilter = null): int
     {
         $dates = PracticeLog::query()
@@ -194,9 +181,6 @@ class LiteracyProgressService
         return $streak;
     }
 
-    /**
-     * Seri grafik bintang 7 hari terakhir (Sen..Min).
-     */
     public function weeklyStarsSeries(?string $moduleFilter = null, ?int $gradeFilter = null): array
     {
         $dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -232,9 +216,6 @@ class LiteracyProgressService
         }, $series);
     }
 
-    /**
-     * Evaluasi 5 lencana resmi berdasarkan capaian nyata di database.
-     */
     public function evaluateBadges(int $totalStars, int $membaca, int $menulis, int $game): array
     {
         return Badge::query()
@@ -279,9 +260,6 @@ class LiteracyProgressService
             ->all();
     }
 
-    /**
-     * Perbarui progres tugas guru ketika siswa menyelesaikan latihan benar.
-     */
     public function recordAssignmentProgress(?int $assignmentId, string $moduleType, int $gradeLevel): ?Assignment
     {
         $assignment = $assignmentId

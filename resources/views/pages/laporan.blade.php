@@ -14,7 +14,6 @@
     <span class="lc-badge-note" style="margin-top: 0;">🔒 Untuk Guru &amp; Orang Tua</span>
   </div>
 
-  <!-- Filter Laporan -->
   <form method="GET" action="{{ route('laporan') }}" class="filter-bar">
     <select name="module" class="filter-select" aria-label="Filter modul">
       <option value="">Semua Modul</option>
@@ -36,7 +35,6 @@
     @endif
   </form>
 
-  <!-- 4 KPI Utama (Exact LC 45 & PRD FR-12) -->
   <section class="report-kpi-row">
     <div class="report-kpi-box">
       <div class="report-kpi-num">★ {{ $progress['total_stars'] }}</div>
@@ -56,7 +54,6 @@
     </div>
   </section>
 
-  <!-- Grafik Bintang 7 Hari Terakhir + Daftar Huruf Dikuasai -->
   <section class="lc-two-col">
     <div class="lc-card">
       <div class="lc-card-head">
@@ -92,7 +89,6 @@
     </div>
   </section>
 
-  <!-- Progres Tugas Kelas (Status PRD: belum_dikerjakan, selesai, terlambat) -->
   <section class="lc-card">
     <h3 style="font-size: 1.3rem; margin-bottom: 12px;">📌 Progres Penyelesaian Tugas Kelas</h3>
     @if ($assignments->isEmpty())
@@ -125,7 +121,6 @@
     @endif
   </section>
 
-  <!-- Akses View-Only Orang Tua (PRD FR-03) -->
   @if ($kelasList->isNotEmpty())
     <section class="lc-card">
       <h3 style="font-size: 1.25rem; margin-bottom: 6px;">👨‍👩‍👧 Tautan Akses Orang Tua (Lihat Saja / View-Only)</h3>
@@ -142,7 +137,6 @@
     </section>
   @endif
 
-  <!-- Riwayat Latihan Terbaru dari MySQL -->
   <section class="lc-card">
     <h3 style="font-size: 1.3rem; margin-bottom: 12px;">Riwayat Latihan Terbaru</h3>
     @if ($recentLogs->isEmpty())

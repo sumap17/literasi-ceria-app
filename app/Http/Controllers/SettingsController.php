@@ -10,9 +10,6 @@ use Illuminate\View\View;
 
 class SettingsController extends Controller
 {
-    /**
-     * Halaman Pengaturan ramah anak & orang tua (PRD Bagian 3.1).
-     */
     public function index(HandwritingAiService $aiService, LiteracyProgressService $progressService): View
     {
         return view('pages.pengaturan', [

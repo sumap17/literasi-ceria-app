@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('nama');
             $table->string('deskripsi');
             $table->string('ikon', 16)->default('★');
-            $table->string('jenis_syarat', 30); // stars, membaca, menulis, game, all_modules
+            $table->string('jenis_syarat', 30);
             $table->unsignedInteger('nilai_syarat')->default(1);
             $table->timestamps();
         });

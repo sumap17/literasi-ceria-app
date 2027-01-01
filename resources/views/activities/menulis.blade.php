@@ -14,7 +14,6 @@
     <span class="lc-star-pill" id="live-star-pill">★ {{ $progress['total_stars'] }}</span>
   </div>
 
-  <!-- Umpan Balik Otomatis dari OpenCV + Vision Transformer (ViT) -->
   <div id="feedback-toast" class="feedback-toast" role="status">
     <div>
       <strong id="fb-headline" style="font-family: var(--font-display); font-size: 1.3rem;">Hebat!</strong>
@@ -32,7 +31,6 @@
       <button type="button" id="speak-letter-btn" class="lc-btn lc-btn-yellow lc-btn-sm">🔊 Dengar</button>
     </div>
 
-    <!-- Kanvas Layar Sentuh / Mouse (Exact 3-Menulis) -->
     <div class="canvas-stage">
       <div class="canvas-guide-overlay" aria-hidden="true">{{ $currentMaterial?->huruf ?? 'B' }}</div>
       <canvas id="writing-canvas" width="440" height="290"></canvas>
@@ -49,7 +47,6 @@
       </span>
     </div>
 
-    <!-- Pemilih Huruf A–Z Dinamis dari MySQL -->
     <div class="az-strip" aria-label="Pilih huruf A sampai Z">
       @foreach ($letters as $item)
         <a

@@ -14,7 +14,6 @@
     <span class="lc-badge-note" style="margin-top: 0;">🔒 Mode Lihat Saja (View-Only)</span>
   </div>
 
-  <!-- 4 KPI Utama -->
   <section class="report-kpi-row">
     <div class="report-kpi-box">
       <div class="report-kpi-num">★ {{ $progress['total_stars'] }}</div>
@@ -34,7 +33,6 @@
     </div>
   </section>
 
-  <!-- Grafik Mingguan + Huruf Dikuasai -->
   <section class="lc-two-col">
     <div class="lc-card">
       <div class="lc-card-head">
@@ -70,7 +68,6 @@
     </div>
   </section>
 
-  <!-- Status Tugas Kelas -->
   <section class="lc-card">
     <h3 style="font-size: 1.3rem; margin-bottom: 12px;">📌 Status Tugas {{ $kelas->nama_kelas }}</h3>
     @if ($assignments->isEmpty())
@@ -101,7 +98,6 @@
     @endif
   </section>
 
-  <!-- Pemberitahuan Terbaru (View-Only) -->
   <section class="lc-card">
     <h3 style="font-size: 1.25rem; margin-bottom: 12px;">🔔 Pemberitahuan Terbaru</h3>
     @if ($notifications->isEmpty())

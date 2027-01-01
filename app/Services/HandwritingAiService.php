@@ -5,12 +5,6 @@ namespace App\Services;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
-/**
- * Klien REST API menuju layanan AI Python (FastAPI + OpenCV + Vision Transformer).
- *
- * Arsitektur:
- * Laravel 13 -> REST API -> Python FastAPI -> OpenCV -> Vision Transformer (ViT)
- */
 class HandwritingAiService
 {
     public function status(): array
@@ -56,9 +50,6 @@ class HandwritingAiService
         ];
     }
 
-    /**
-     * Kirim gambar kanvas (PNG base64) ke FastAPI -> OpenCV -> Vision Transformer (ViT).
-     */
     public function predict(string $imageBase64, string $targetHuruf): array
     {
         $baseUrl = rtrim((string) config('ai.service_url'), '/');

@@ -1,10 +1,3 @@
--- ============================================================================
--- Web Literasi Ceria (Laravel 13 + MySQL) — Skema Bahasa Indonesia (Sesuai PRD)
--- Database: literasi_ceria_web
--- Tabel Inti: sekolah, pengguna, kelas, materi_belajar, tugas_kelas,
---             riwayat_latihan, lencana, notifikasi
--- ============================================================================
-
 CREATE DATABASE IF NOT EXISTS `literasi_ceria_web`
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;

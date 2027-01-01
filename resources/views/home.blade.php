@@ -3,7 +3,6 @@
 @section('title', 'Beranda — Literasi Ceria')
 
 @section('content')
-  <!-- Bagian Atas: Sapaan + Lonceng Notifikasi Dinamis + Pil Bintang MySQL (LC 11 & LC 12) -->
   <div class="lc-topbar">
     <div class="lc-greeting">
       <h1>Halo, Ayo Belajar!</h1>
@@ -24,7 +23,6 @@
     </div>
   </div>
 
-  <!-- Pil Mode Kelas & Mode Bebas (Exact LC 11 & LC 12) -->
   <div class="lc-mode-row" role="tablist" aria-label="Pilih mode belajar">
     <a href="{{ route('mode.kelas', $selectedGrade ? ['grade' => $selectedGrade] : []) }}" class="lc-mode-pill {{ ($activeMode ?? 'kelas') === 'kelas' ? 'is-active' : '' }}">
       Mode Kelas
@@ -34,11 +32,9 @@
     </a>
   </div>
 
-  <!-- Dua Kolom Konten (Exact LC 11 & LC 12) -->
   <div class="lc-two-col">
     <div class="lc-col-left">
       @if (($activeMode ?? 'kelas') === 'kelas')
-        <!-- Filter Kelas 1–6 + Kartu Tugas Dinamis dari MySQL -->
         <section class="lc-card">
           <div class="grade-pills" style="margin-top: 0; margin-bottom: 14px;" aria-label="Filter kelas">
             <a href="{{ route('mode.kelas') }}" class="grade-pill {{ $selectedGrade === null ? 'is-active' : '' }}">Semua Kelas</a>
@@ -85,7 +81,6 @@
         @endif
       @endif
 
-      <!-- 3 Kartu Modul Flat Persis Mockup Figma (LC 11 & LC 12) -->
       <section class="lc-modules-grid" aria-label="Modul belajar utama">
         <a href="{{ route('aktivitas.membaca', $selectedGrade ? ['grade' => $selectedGrade] : []) }}" class="lc-mod-card lc-mod-card--read">
           <h2>📖 Membaca &amp; Mendengar</h2>
@@ -104,7 +99,6 @@
       </section>
     </div>
 
-    <!-- Kolom Kanan: Misi Hari Ini (Data Nyata dari MySQL) -->
     <aside class="lc-col-right">
       <div class="lc-card">
         <div class="lc-misi-head">

@@ -11,9 +11,6 @@ use Illuminate\View\View;
 
 class ParentReportController extends Controller
 {
-    /**
-     * Halaman Laporan Khusus Orang Tua (View-Only) via token kelas (PRD FR-03).
-     */
     public function show(string $token, LiteracyProgressService $progressService): View
     {
         $kelas = Kelas::query()

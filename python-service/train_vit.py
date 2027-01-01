@@ -1,18 +1,3 @@
-"""
-Skrip Pelatihan Vision Transformer (ViT) untuk Pengenalan Huruf Tulisan Tangan A–Z
-Aplikasi Web Literasi Ceria (Laravel 13 + FastAPI + OpenCV + Vision Transformer).
-
-Perbaikan bug yang sudah diterapkan (Sesi 13 Bug Log):
-1. Menghapus ketergantungan wajib torchvision & accelerate yang menyebabkan ModuleNotFoundError.
-2. Menambahkan pembuat dataset otomatis A–Z multi-font (gaya cetak & tulisan anak SD) +
-   augmentasi OpenCV (rotasi, shear, ketebalan kuas, goyangan ringan) jika folder dataset kosong.
-3. Menerapkan pipeline OpenCV (preprocessing.py) yang identik saat pelatihan dan inferensi,
-   termasuk komposisi PNG RGBA transparan ke latar putih (anti-domain-shift).
-4. Optimasi arsitektur Vision Transformer asli (ViTConfig 48x48, patch 8x8 -> 36 patch + 1 [CLS])
-   beserta jadwal OneCycleLR agar konvergen cepat di CPU tanpa underfitting dan akurasi >95%.
-5. Menyimpan checkpoint terbaik berdasarkan akurasi validasi beserta training_metrics.json.
-"""
-
 import json
 import os
 import random
@@ -53,7 +38,6 @@ def set_seed(seed: int = SEED) -> None:
 
 
 def discover_fonts() -> list[str]:
-    """Temukan font bergaya tulisan cetak & tulis tangan anak SD (tanpa kursif ekstrem)."""
     preferred = [
         "segoepr.ttf", "segoeprb.ttf",
         "Inkfree.ttf", "mvboli.ttf",
@@ -87,18 +71,12 @@ def discover_fonts() -> list[str]:
 
 
 def apply_handwriting_augmentation(gray_img: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """
-    Simulasi variasi tulisan tangan anak SD pada layar sentuh/mouse:
-    rotasi, kemiringan (shear), variasi ketebalan kuas, & goyangan elastis ringan.
-    """
     h, w = gray_img.shape
 
-    # 1. Rotasi + skala ringan
     angle = float(rng.uniform(-12.0, 12.0))
     scale = float(rng.uniform(0.88, 1.08))
     M_rot = cv2.getRotationMatrix2D((w / 2.0, h / 2.0), angle, scale)
 
-    # 2. Shear ringan (kemiringan tulisan tangan)
     shear_x = float(rng.uniform(-0.14, 0.14))
     shear_y = float(rng.uniform(-0.08, 0.08))
     M_rot[0, 1] += shear_x
@@ -113,7 +91,6 @@ def apply_handwriting_augmentation(gray_img: np.ndarray, rng: np.random.Generato
         borderValue=255,
     )
 
-    # 3. Distorsi elastis halus meniru goresan tangan di kanvas
     if rng.random() < 0.55:
         alpha = float(rng.uniform(1.5, 3.8))
         sigma = float(rng.uniform(9.0, 14.0))
@@ -129,7 +106,6 @@ def apply_handwriting_augmentation(gray_img: np.ndarray, rng: np.random.Generato
             borderValue=255,
         )
 
-    # 4. Variasi ketebalan goresan (kuas tebal vs tipis)
     op = rng.choice(["none", "thicken", "thin"], p=[0.35, 0.45, 0.20])
     if op != "none":
         k = int(rng.choice([2, 3]))
@@ -143,7 +119,6 @@ def apply_handwriting_augmentation(gray_img: np.ndarray, rng: np.random.Generato
 
 
 def render_letter_sample(letter: str, font_path: str, rng: np.random.Generator) -> Image.Image:
-    """Render 1 sampel huruf A–Z dengan augmentasi dan pra-pemrosesan OpenCV identik."""
     canvas_size = 112
     pil_canvas = Image.new("L", (canvas_size, canvas_size), color=255)
     draw = ImageDraw.Draw(pil_canvas)
@@ -172,10 +147,6 @@ def render_letter_sample(letter: str, font_path: str, rng: np.random.Generator) 
 
 
 def ensure_dataset_ready() -> tuple[list[tuple[Path, int]], list[tuple[Path, int]]]:
-    """
-    Muat dataset dari DATASET_DIR/train & DATASET_DIR/val.
-    Jika belum tersedia atau ukurannya belum sesuai IMAGE_SIZE, buat ulang otomatis.
-    """
     train_dir = DATASET_DIR / "train"
     val_dir = DATASET_DIR / "val"
 
@@ -228,8 +199,6 @@ def ensure_dataset_ready() -> tuple[list[tuple[Path, int]], list[tuple[Path, int
 
 
 class HandwritingLetterDataset(Dataset):
-    """Dataset PyTorch ringan tanpa ketergantungan torchvision, memuat tensor ternormalisasi."""
-
     def __init__(self, samples: list[tuple[Path, int]]):
         self.images: list[torch.Tensor] = []
         self.targets: list[int] = []
@@ -250,12 +219,6 @@ class HandwritingLetterDataset(Dataset):
 
 
 def build_vit_model() -> tuple[ViTForImageClassification, ViTImageProcessorPil]:
-    """
-    Bangun arsitektur asli Vision Transformer (ViT) dari Hugging Face Transformers:
-    - Patch Embedding (patch 8x8 pada citra 48x48 -> 36 token patch + 1 token [CLS] = 37 token)
-    - 3 lapisan Transformer Encoder dengan Multi-Head Self-Attention (4 heads)
-    - MLP Classification Head untuk 26 kelas huruf A–Z
-    """
     config = ViTConfig(
         image_size=IMAGE_SIZE,
         patch_size=8,

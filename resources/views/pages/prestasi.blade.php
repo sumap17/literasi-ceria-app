@@ -14,7 +14,6 @@
     <span class="lc-star-pill">★ {{ $progress['total_stars'] }}</span>
   </div>
 
-  <!-- Ringkasan Misi & Bintang -->
   <section class="lc-card">
     <div class="lc-card-head">
       <span class="lc-card-title">★ {{ $progress['total_stars'] }} Bintang Terkumpul</span>
@@ -29,7 +28,6 @@
     </div>
   </section>
 
-  <!-- 5 Lencana Resmi Dinamis dari Database (PRD FR-09) -->
   <section class="lc-sub-tiles" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); margin-top: 0;">
     @foreach ($progress['badges'] as $badge)
       <article class="lc-card" style="text-align: center; border-color: {{ $badge['earned'] ? 'var(--teal)' : 'var(--teal-border)' }};">
@@ -45,7 +43,6 @@
     @endforeach
   </section>
 
-  <!-- Papan Peringkat Kelas 1–6 (Data Nyata dari tabel riwayat_latihan — PRD FR-09) -->
   <section class="lc-card">
     <div class="lc-card-head">
       <h2 style="font-size: 1.4rem;">🏅 Papan Peringkat Kelas (SD Kelas 1–6)</h2>

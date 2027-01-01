@@ -14,7 +14,6 @@
     <span class="lc-star-pill" id="live-star-pill">★ {{ $progress['total_stars'] }}</span>
   </div>
 
-  <!-- Umpan Balik Otomatis -->
   <div id="feedback-toast" class="feedback-toast" role="status">
     <div>
       <strong id="fb-headline" style="font-family: var(--font-display); font-size: 1.3rem;">Hebat!</strong>
@@ -23,7 +22,6 @@
     <span id="fb-stars" class="lc-star-pill" style="padding: 6px 14px; font-size: 0.95rem;">+1 ★</span>
   </div>
 
-  <!-- Pilih 4 Mini-Games Resmi (PRD FR-07) -->
   <div class="game-tabs" role="tablist">
     <button type="button" class="game-tab-btn is-active" data-game="tangkap_huruf">🎯 Tangkap Huruf</button>
     <button type="button" class="game-tab-btn" data-game="susun_kata">🧩 Susun Kata</button>

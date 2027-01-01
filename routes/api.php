@@ -8,13 +8,6 @@ use App\Http\Controllers\Api\PracticeApiController;
 use App\Http\Controllers\Api\ReportApiController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| REST API Literasi Ceria (Sesi 7, 11, 12, 13)
-|--------------------------------------------------------------------------
-| Menyediakan data dinamis dari MySQL & integrasi OpenCV + Vision Transformer (ViT).
-*/
-
 Route::get('/materi', [MaterialApiController::class, 'index'])->name('api.materi.index');
 Route::get('/materi/{material}', [MaterialApiController::class, 'show'])->name('api.materi.show');
 

@@ -19,10 +19,6 @@ class HandwritingApiController extends Controller
         ]);
     }
 
-    /**
-     * Terima gambar kanvas PNG base64 dari modul Menulis, teruskan ke
-     * Python FastAPI -> OpenCV -> Vision Transformer (ViT), lalu simpan hasilnya ke MySQL.
-     */
     public function predict(
         Request $request,
         HandwritingAiService $aiService,

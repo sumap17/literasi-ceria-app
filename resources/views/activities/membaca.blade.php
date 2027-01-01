@@ -14,7 +14,6 @@
     <span class="lc-star-pill" id="live-star-pill">★ {{ $progress['total_stars'] }}</span>
   </div>
 
-  <!-- Feedback Toast Otomatis (Hebat! / Sedikit lagi! + tombol dengar contoh) -->
   <div id="feedback-toast" class="feedback-toast" role="status">
     <div>
       <strong id="fb-headline" style="font-family: var(--font-display); font-size: 1.3rem;">Hebat!</strong>
@@ -26,7 +25,6 @@
     </div>
   </div>
 
-  <!-- Filter Materi (Kelas 1–6, Kategori, Pencarian) -->
   <form method="GET" action="{{ route('aktivitas.membaca') }}" class="filter-bar">
     <select name="grade" class="filter-select" aria-label="Filter kelas">
       <option value="">Semua Kelas (1–6)</option>
@@ -58,7 +56,6 @@
     @endif
   </form>
 
-  <!-- Daftar Kartu Materi Dinamis dari MySQL -->
   @if ($materials->isEmpty())
     <div class="lc-card" style="text-align: center; padding: 36px;">
       <h3>Materi belum ditemukan</h3>
@@ -188,7 +185,6 @@
     });
   });
 
-  // Penilaian Bacaan Otomatis dengan Web Speech API (STT id-ID — PRD FR-05)
   const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   document.querySelectorAll('.mic-btn').forEach((btn) => {

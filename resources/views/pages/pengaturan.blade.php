@@ -14,7 +14,6 @@
   </div>
 
   <section class="crud-grid">
-    <!-- Preferensi Audio & Tampilan Ramah Anak -->
     <div class="lc-card">
       <h2 style="font-size: 1.35rem; margin-bottom: 14px;">🔊 Suara &amp; Tampilan Belajar</h2>
 
@@ -54,7 +53,6 @@
       </div>
     </div>
 
-    <!-- Info Sekolah & Status Layanan AI -->
     <div class="lc-card">
       <h2 style="font-size: 1.35rem; margin-bottom: 14px;">🏫 Informasi Sekolah &amp; Sistem</h2>
       <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.92rem;">
@@ -72,7 +70,6 @@
     </div>
   </section>
 
-  <!-- Tautan View-Only Orang Tua per Kelas (PRD FR-03) -->
   <section class="lc-card">
     <h2 style="font-size: 1.35rem; margin-bottom: 8px;">👨‍👩‍👧 Tautan Akses Orang Tua (View-Only)</h2>
     <p style="color: var(--ink-muted); font-size: 0.9rem; margin-bottom: 14px;">

@@ -1,9 +1,3 @@
-"""
-Unit Test & Integration Test untuk Layanan AI OpenCV + Vision Transformer (ViT).
-Jalankan dengan:
-  python -m unittest test_ai_service.py -v
-"""
-
 import base64
 import io
 import unittest
@@ -17,7 +11,6 @@ from preprocessing import IMAGE_SIZE, preprocess_with_opencv
 
 
 def make_transparent_canvas_png(letter: str = "B", draw_stroke: bool = True) -> bytes:
-    """Buat PNG RGBA transparan persis seperti output HTML5 canvas.toDataURL('image/png')."""
     img = Image.new("RGBA", (440, 290), (0, 0, 0, 0))
     if draw_stroke:
         draw = ImageDraw.Draw(img)
@@ -28,7 +21,6 @@ def make_transparent_canvas_png(letter: str = "B", draw_stroke: bool = True) -> 
         bbox = draw.textbbox((0, 0), letter, font=font)
         x = (440 - (bbox[2] - bbox[0])) // 2 - bbox[0]
         y = (290 - (bbox[3] - bbox[1])) // 2 - bbox[1]
-        # Warna teal (#2F7F7F) persis seperti warna kuas pada menulis.blade.php
         draw.text((x, y), letter, fill=(47, 127, 127, 255), font=font)
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -54,7 +46,6 @@ class TestOpenCvAndVitService(unittest.TestCase):
         self.assertIsNotNone(pil_img)
         self.assertEqual(pil_img.size, (IMAGE_SIZE, IMAGE_SIZE))
         self.assertEqual(pil_img.mode, "RGB")
-        # Pastikan ada piksel foreground putih (goresan huruf) & latar belakang hitam
         arr = np.asarray(pil_img)
         self.assertGreater(int(np.count_nonzero(arr > 200)), 50)
         self.assertGreater(int(np.count_nonzero(arr < 20)), 50)
@@ -88,7 +79,6 @@ class TestOpenCvAndVitService(unittest.TestCase):
             self.assertGreaterEqual(body["confidence_percent"], 50.0)
 
     def test_api_predict_handwriting_handles_mismatch_and_empty_canvas(self):
-        # Gambar huruf D dikirim untuk target B -> harus is_correct=False ("Sedikit lagi!")
         png_d = make_transparent_canvas_png("D", draw_stroke=True)
         b64_d = "data:image/png;base64," + base64.b64encode(png_d).decode("ascii")
         res = self.client.post(
@@ -101,7 +91,6 @@ class TestOpenCvAndVitService(unittest.TestCase):
         self.assertFalse(body["is_correct"])
         self.assertIn("Sedikit lagi", body["feedback"])
 
-        # Kanvas kosong -> is_empty_canvas=True
         blank = make_transparent_canvas_png(draw_stroke=False)
         b64_blank = "data:image/png;base64," + base64.b64encode(blank).decode("ascii")
         res_blank = self.client.post(

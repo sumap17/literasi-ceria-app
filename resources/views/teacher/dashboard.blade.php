@@ -19,7 +19,6 @@
     </div>
   </div>
 
-  <!-- Ringkasan Sistem Nyata -->
   <section class="sys-grid" style="margin: 0;">
     <div class="sys-card">
       <div class="lc-card-meta" style="margin-bottom: 2px;">Framework &amp; PHP</div>
@@ -45,9 +44,7 @@
     <div class="lc-alert-error">{{ $errors->first() }}</div>
   @endif
 
-  <!-- CRUD Form: Buat Tugas Baru & Tambah Materi -->
   <section class="crud-grid">
-    <!-- Form Tugas Guru -->
     <div class="lc-card">
       <h2 style="font-size: 1.35rem; margin-bottom: 12px;">📌 Buat Tugas Kelas Baru</h2>
       <form method="POST" action="{{ route('guru.tugas.store') }}" style="display: flex; flex-direction: column; gap: 10px;">
@@ -93,7 +90,6 @@
       </form>
     </div>
 
-    <!-- Form Tambah Materi -->
     <div class="lc-card">
       <h2 style="font-size: 1.35rem; margin-bottom: 12px;">📚 Tambah Materi Fonik</h2>
       <form method="POST" action="{{ route('guru.materi.store') }}" style="display: flex; flex-direction: column; gap: 10px;">
@@ -140,7 +136,6 @@
     </div>
   </section>
 
-  <!-- Daftar Tugas Aktif + Tombol Ingatkan & Hapus -->
   <section class="lc-card">
     <div class="lc-card-head">
       <h2 style="font-size: 1.35rem;">Daftar Tugas Kelas ({{ $assignments->count() }})</h2>
@@ -192,7 +187,6 @@
     </div>
   </section>
 
-  <!-- Tautan View-Only Orang Tua untuk Dibagikan Guru (PRD FR-03) -->
   @if ($kelasList->isNotEmpty())
     <section class="lc-card">
       <h2 style="font-size: 1.3rem; margin-bottom: 10px;">👨‍👩‍👧 Bagikan Tautan Laporan ke Orang Tua (View-Only)</h2>

@@ -1,8 +1,3 @@
-"""
-Layanan AI Pengenalan Huruf Tulisan Tangan (A–Z) — Web Literasi Ceria.
-Pipeline: Laravel 13 -> REST API -> Python FastAPI -> OpenCV -> Vision Transformer (ViT).
-"""
-
 import base64
 import json
 import os
@@ -35,7 +30,6 @@ model_metrics: dict = {}
 
 
 def load_vit_model() -> None:
-    """Muat model Vision Transformer (ViT) terlatih beserta metrik validasi."""
     global processor, model, model_metrics
     if HAS_TORCH and MODEL_DIR.is_dir() and (MODEL_DIR / "config.json").is_file():
         processor = ViTImageProcessorPil.from_pretrained(str(MODEL_DIR))
@@ -195,13 +189,11 @@ def health():
 
 @app.post("/api/predict-handwriting")
 async def api_predict_handwriting(payload: Base64PredictRequest):
-    """Endpoint utama yang dipanggil Laravel (HandwritingAiService)."""
     return handle_base64_prediction(payload.image_base64, payload.target_huruf)
 
 
 @app.post("/predict-handwriting-json")
 async def predict_handwriting_json(payload: Base64PredictRequest):
-    """Alias kompatibilitas JSON base64."""
     return handle_base64_prediction(payload.image_base64, payload.target_huruf)
 
 
@@ -211,7 +203,6 @@ async def predict_handwriting(
     image: Optional[UploadFile] = File(None),
     image_base64: Optional[str] = Form(None),
 ):
-    """Endpoint multipart form-data untuk upload file gambar atau base64."""
     if image is not None:
         image_bytes = await image.read()
         try:

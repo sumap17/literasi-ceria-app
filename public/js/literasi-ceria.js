@@ -1,4 +1,3 @@
-// Helper global Literasi Ceria: preferensi ramah anak (audio, kecepatan baca, teks besar) & salin tautan
 (function () {
   const DEFAULT_PREFS = {
     audioEnabled: true,
@@ -20,7 +19,6 @@
     try {
       localStorage.setItem('lc_prefs', JSON.stringify(next));
     } catch {
-      // Abaikan jika penyimpanan browser dinonaktifkan
     }
     applyPrefs(next);
     return next;

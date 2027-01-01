@@ -12,13 +12,13 @@ return new class extends Migration
             $table->id();
             $table->foreignId('materi_belajar_id')->nullable()->constrained('materi_belajar')->nullOnDelete();
             $table->foreignId('tugas_kelas_id')->nullable()->constrained('tugas_kelas')->nullOnDelete();
-            $table->string('mode_belajar', 20)->default('bebas'); // kelas, bebas
+            $table->string('mode_belajar', 20)->default('bebas');
             $table->unsignedTinyInteger('tingkat_kelas')->default(1)->index();
-            $table->string('jenis_modul', 20)->index(); // membaca, menulis, game
-            $table->string('jenis_game', 40)->nullable(); // tangkap_huruf, susun_kata, pasangkan, tebak_awal
+            $table->string('jenis_modul', 20)->index();
+            $table->string('jenis_game', 40)->nullable();
             $table->string('nilai_target');
             $table->string('jawaban_siswa')->nullable();
-            $table->decimal('skor_kepercayaan', 5, 2)->nullable(); // skor STT / AI ViT terencana
+            $table->decimal('skor_kepercayaan', 5, 2)->nullable();
             $table->boolean('apakah_benar')->default(false)->index();
             $table->unsignedTinyInteger('bintang_didapat')->default(0);
             $table->string('pesan_umpan_balik')->nullable();

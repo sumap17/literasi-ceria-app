@@ -28,7 +28,6 @@ class TeacherLoginTest extends TestCase
     {
         $this->seed(LiterasiCeriaSeeder::class);
 
-        // 1. Register guru baru (tersimpan di tabel pengguna & sekolah)
         $reg = $this->post('/guru/daftar', [
             'name' => 'Pak Budi Guru',
             'school_name' => 'SDN 2 Tunas Ceria',
@@ -40,7 +39,6 @@ class TeacherLoginTest extends TestCase
         $this->assertAuthenticated();
         $this->assertDatabaseHas('pengguna', ['email' => 'pakbudi@sekolah.sch.id', 'nama' => 'Pak Budi Guru']);
 
-        // 2. Guru membuat tugas baru -> otomatis menambah notifikasi di tabel notifikasi
         $this->post('/guru/tugas', [
             'title' => 'Latihan Huruf M dan N',
             'grade_level' => 2,
@@ -58,14 +56,12 @@ class TeacherLoginTest extends TestCase
             'jenis' => 'tugas_baru',
         ]);
 
-        // 3. Guru kirim pengingat
         $this->post("/guru/tugas/{$assignment->id}/ingatkan")->assertRedirect('/guru/dashboard');
         $this->assertDatabaseHas('notifikasi', [
             'tugas_kelas_id' => $assignment->id,
             'jenis' => 'pengingat',
         ]);
 
-        // 4. Guru tambah & hapus materi (tabel materi_belajar)
         $this->post('/guru/materi', [
             'grade_level' => 1,
             'category' => 'kata',
@@ -81,12 +77,10 @@ class TeacherLoginTest extends TestCase
         $this->delete("/guru/materi/{$material->id}")->assertRedirect('/guru/dashboard');
         $this->assertDatabaseMissing('materi_belajar', ['id' => $material->id]);
 
-        // 5. Guru hapus tugas & logout
         $this->delete("/guru/tugas/{$assignment->id}")->assertRedirect('/guru/dashboard');
         $this->post('/guru/keluar')->assertRedirect('/');
         $this->assertGuest();
 
-        // 6. Login ulang dengan akun hasil register
         $this->post('/guru/masuk', [
             'email' => 'pakbudi@sekolah.sch.id',
             'password' => 'rahasia123',

@@ -17,7 +17,6 @@ class LiterasiCeriaSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Data Sekolah Awal (Sesuai PRD)
         $sekolah = Sekolah::firstOrCreate(
             ['nama_sekolah' => 'SDN 1 Harapan Bangsa'],
             [
@@ -26,7 +25,6 @@ class LiterasiCeriaSeeder extends Seeder
             ]
         );
 
-        // 2. Akun Guru Contoh (Khusus Guru — Siswa tetap tanpa login)
         $guru = User::firstOrCreate(
             ['email' => 'guru@literasiceria.sch.id'],
             [
@@ -38,7 +36,6 @@ class LiterasiCeriaSeeder extends Seeder
             ]
         );
 
-        // 3. Data Kelas 1–6 SD beserta Token Akses View-Only Orang Tua (Sesuai PRD FR-03)
         $daftarKelas = [];
         for ($tingkat = 1; $tingkat <= 6; $tingkat++) {
             $daftarKelas[$tingkat] = Kelas::firstOrCreate(
@@ -54,7 +51,6 @@ class LiterasiCeriaSeeder extends Seeder
             );
         }
 
-        // 4. Master 5 Lencana Resmi (Sesuai PRD & Mockup Figma LC 44)
         $lencanaList = [
             [
                 'kode' => 'bintang_pertama',
@@ -102,7 +98,6 @@ class LiterasiCeriaSeeder extends Seeder
             Badge::updateOrCreate(['kode' => $item['kode']], $item);
         }
 
-        // 5. Materi Kurikulum Fonik A–Z Bahasa Indonesia (Kelas 1–6 SD)
         if (LearningMaterial::count() === 0) {
             $dataAlfabet = [
                 ['A', 'Apel', 'A - pel', 'Ani makan apel merah.', 1, 'huruf'],
@@ -147,7 +142,6 @@ class LiterasiCeriaSeeder extends Seeder
             }
         }
 
-        // 6. Tugas Awal dari Guru (Sesuai Mockup Figma LC 11 & PRD FR-10)
         if (Assignment::count() === 0) {
             $tugas1 = Assignment::create([
                 'kelas_id' => $daftarKelas[1]->id,
@@ -177,7 +171,6 @@ class LiterasiCeriaSeeder extends Seeder
                 'status' => 'belum_dikerjakan',
             ]);
 
-            // 7. Notifikasi Awal Terkait Tugas Guru
             AppNotification::create([
                 'tugas_kelas_id' => $tugas1->id,
                 'penerima' => 'semua',

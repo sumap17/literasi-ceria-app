@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('materi_belajar', function (Blueprint $table) {
             $table->id();
             $table->unsignedTinyInteger('tingkat_kelas')->default(1)->index();
-            $table->string('kategori', 30)->default('huruf')->index(); // huruf, suku_kata, kata, kalimat
+            $table->string('kategori', 30)->default('huruf')->index();
             $table->string('huruf', 5)->index();
             $table->string('judul');
             $table->string('teks_materi');

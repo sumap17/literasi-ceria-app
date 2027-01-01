@@ -11,8 +11,8 @@ return new class extends Migration
         Schema::create('notifikasi', function (Blueprint $table) {
             $table->id();
             $table->foreignId('tugas_kelas_id')->nullable()->constrained('tugas_kelas')->cascadeOnDelete();
-            $table->string('penerima', 20)->default('semua'); // siswa, guru, orang_tua, semua
-            $table->string('jenis', 30)->default('tugas_baru'); // tugas_baru, pengingat, terlambat, prestasi
+            $table->string('penerima', 20)->default('semua');
+            $table->string('jenis', 30)->default('tugas_baru');
             $table->string('judul');
             $table->string('pesan');
             $table->boolean('sudah_dibaca')->default(false)->index();

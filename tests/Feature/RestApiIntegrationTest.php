@@ -37,7 +37,6 @@ class RestApiIntegrationTest extends TestCase
         $material = LearningMaterial::where('huruf', 'B')->firstOrFail();
         $assignment = Assignment::where('judul', 'Huruf b dan d')->firstOrFail();
 
-        // Jawaban benar (termasuk skor kepercayaan STT/AI) -> "Hebat!" + 1 bintang + progres tugas naik
         $this->postJson('/api/latihan', [
             'materi_belajar_id' => $material->id,
             'tugas_kelas_id' => $assignment->id,
@@ -57,7 +56,6 @@ class RestApiIntegrationTest extends TestCase
         $assignment->refresh();
         $this->assertSame(1, $assignment->jumlah_selesai);
 
-        // Jawaban belum tepat -> "Sedikit lagi!" + 0 bintang
         $this->postJson('/api/latihan', [
             'mode_belajar' => 'bebas',
             'tingkat_kelas' => 1,
@@ -71,7 +69,6 @@ class RestApiIntegrationTest extends TestCase
             ->assertJsonPath('headline', 'Sedikit lagi!')
             ->assertJsonPath('bintang_didapat', 0);
 
-        // API Laporan (+ Papan Peringkat) & Notifikasi & AI Status
         $this->getJson('/api/laporan?module=membaca')
             ->assertStatus(200)
             ->assertJsonPath('summary.total_stars', 1)
@@ -136,7 +133,6 @@ class RestApiIntegrationTest extends TestCase
                 ], 200),
         ]);
 
-        // 1. Prediksi benar dari OpenCV + ViT -> "Hebat!", +1 bintang, tersimpan di riwayat_latihan
         $this->postJson('/api/menulis/prediksi', [
             'image_base64' => $sampleBase64,
             'target_huruf' => 'B',
@@ -160,7 +156,6 @@ class RestApiIntegrationTest extends TestCase
             'bintang_didapat' => 1,
         ]);
 
-        // 2. Kanvas kosong dari OpenCV -> HTTP 200, is_empty_canvas=true, tidak menambah bintang
         $this->postJson('/api/menulis/prediksi', [
             'image_base64' => $sampleBase64,
             'target_huruf' => 'B',

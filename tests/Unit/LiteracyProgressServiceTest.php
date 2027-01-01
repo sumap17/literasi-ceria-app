@@ -18,7 +18,6 @@ class LiteracyProgressServiceTest extends TestCase
     {
         $this->seed(LiterasiCeriaSeeder::class);
 
-        // 1. Tugas melewati tenggat harus otomatis menjadi status 'terlambat' + memicu notifikasi
         $overdueTask = Assignment::create([
             'tingkat_kelas' => 2,
             'judul' => 'Tugas Terlambat Uji',
@@ -29,7 +28,6 @@ class LiteracyProgressServiceTest extends TestCase
             'status' => 'belum_dikerjakan',
         ]);
 
-        // 2. 2 hari beruntun (kemarin & hari ini) pada 3 modul berbeda
         PracticeLog::create([
             'mode_belajar' => 'kelas',
             'tingkat_kelas' => 1,
@@ -77,7 +75,6 @@ class LiteracyProgressServiceTest extends TestCase
         $this->assertTrue($badgesByCode['pintar_semua']['earned']);
         $this->assertFalse($badgesByCode['pembaca_hebat']['earned']);
 
-        // Verifikasi tugas terlambat otomatis terdeteksi & memicu notifikasi
         $overdueTask->refresh();
         $this->assertSame('terlambat', $overdueTask->status);
         $this->assertDatabaseHas('notifikasi', [
@@ -85,7 +82,6 @@ class LiteracyProgressServiceTest extends TestCase
             'jenis' => 'terlambat',
         ]);
 
-        // Verifikasi Papan Peringkat Kelas menempatkan Kelas 1 (#1 dengan 2 bintang) di atas Kelas 3 (1 bintang)
         $leaderboard = $service->classLeaderboard();
         $this->assertSame(1, $leaderboard[0]['tingkat_kelas']);
         $this->assertSame(2, $leaderboard[0]['total_bintang']);
