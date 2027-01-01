@@ -190,6 +190,21 @@
 
       fbStars.textContent = data.apakah_benar ? '+' + data.bintang_didapat + ' ★' : 'Coba lagi';
       if (starPill && data.progress) starPill.textContent = '★ ' + data.progress.total_stars;
+
+      if (window.lcShowFeedbackModal) {
+        window.lcShowFeedbackModal({
+          ok: Boolean(data.apakah_benar),
+          title: data.apakah_benar ? 'Hebat!' : 'Sedikit lagi!',
+          message: data.feedback,
+          subtext: fbCandidates.textContent,
+          stars: data.bintang_didapat,
+          exampleText: 'Tulis huruf ' + targetLetter + ', seperti pada kata ' + targetWord,
+          onRetry: () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            strokePoints = 0;
+          }
+        });
+      }
     } catch {
       toast.classList.add('is-show', 'is-retry');
       fbHead.textContent = '⚠️ Gangguan Koneksi';

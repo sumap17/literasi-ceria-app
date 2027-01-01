@@ -5,7 +5,7 @@
 @section('mobile_header')
   <header class="lc-mobile-bar">
     <a href="{{ route('home') }}" class="lc-mobile-back" aria-label="Kembali">‹</a>
-    <span class="lc-mobile-bar-title">Main Game</span>
+    <span class="lc-mobile-bar-title" id="mobile-game-title">Main Game</span>
     <a href="{{ route('prestasi') }}" class="lc-mobile-star" id="mobile-star-pill">★ {{ $progress['total_stars'] }}</a>
   </header>
 @endsection
@@ -38,14 +38,24 @@
   </div>
 
   <section class="game-arena">
-    <div id="game-prompt" style="font-family: var(--font-display); font-size: 1.55rem; margin-bottom: 6px;"></div>
-    <p id="game-sub" style="color: var(--ink-muted); margin-bottom: 14px;"></p>
-    <div style="margin-bottom: 12px;">
-      <button type="button" id="game-speak-btn" class="lc-btn lc-btn-yellow lc-btn-sm">🔊 Dengar Soal</button>
+    <div class="game-hud">
+      <div id="game-hearts" class="game-hearts" aria-label="Nyawa">❤️❤️❤️</div>
+      <div id="game-score" class="game-score">Skor: 0</div>
     </div>
-    <div id="game-answer-preview" style="font-family: var(--font-display); font-size: 1.9rem; letter-spacing: 0.14em; color: var(--teal-deep); min-height: 40px;"></div>
+
+    <div id="game-prompt" style="font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 6px;"></div>
+    <p id="game-sub" style="color: var(--ink-muted); margin-bottom: 14px; font-size: 0.94rem;"></p>
+
+    <div style="margin-bottom: 18px;">
+      <button type="button" id="game-speak-btn" class="lc-btn lc-btn-yellow lc-btn-sm">🔊 Dengar</button>
+    </div>
+
+    <div id="game-slots" class="game-slots-row" style="display: none;"></div>
     <div id="game-options" class="game-options"></div>
-    <button type="button" id="game-next-btn" class="lc-btn lc-btn-outline lc-btn-sm">Soal Berikutnya ↻</button>
+
+    <div style="margin-top: 18px;">
+      <button type="button" id="game-next-btn" class="lc-btn lc-btn-outline lc-btn-sm">Soal Berikutnya ↻</button>
+    </div>
   </section>
 @endsection
 
@@ -59,13 +69,19 @@
   let currentItem = null;
   let currentSpeakText = '';
   let assembledWord = '';
-  let selectedPairLetter = null;
+  let sessionScore = 0;
+  let hearts = 3;
+  let firstCard = null;
+  let lockBoard = false;
   let matchedPairs = 0;
 
   const promptEl = document.getElementById('game-prompt');
   const subEl = document.getElementById('game-sub');
-  const previewEl = document.getElementById('game-answer-preview');
+  const slotsEl = document.getElementById('game-slots');
   const optsEl = document.getElementById('game-options');
+  const heartsEl = document.getElementById('game-hearts');
+  const scoreEl = document.getElementById('game-score');
+  const speakBtn = document.getElementById('game-speak-btn');
   const toast = document.getElementById('feedback-toast');
   const fbHead = document.getElementById('fb-headline');
   const fbMsg = document.getElementById('fb-message');
@@ -81,7 +97,20 @@
     if (window.lcSpeak) window.lcSpeak(text);
   }
 
-  async function saveResult(targetValue, submittedValue, isCorrect) {
+  function updateHud() {
+    heartsEl.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(Math.max(0, 3 - hearts));
+    scoreEl.textContent = 'Skor: ' + sessionScore;
+  }
+
+  async function saveResult(targetValue, submittedValue, isCorrect, showModal = true) {
+    if (isCorrect) {
+      sessionScore++;
+    } else {
+      hearts = Math.max(0, hearts - 1);
+      if (hearts === 0) hearts = 3;
+    }
+    updateHud();
+
     const res = await fetch('/api/latihan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
@@ -103,45 +132,80 @@
     fbHead.textContent = (data.apakah_benar ? '🌟 ' : '💛 ') + data.headline;
     fbMsg.textContent = data.feedback;
     fbStars.textContent = data.apakah_benar ? '+' + data.bintang_didapat + ' ★' : 'Coba lagi';
+
     if (data.progress) {
       if (starPill) starPill.textContent = '★ ' + data.progress.total_stars;
       if (mobileStarPill) mobileStarPill.textContent = '★ ' + data.progress.total_stars;
+    }
+
+    if (showModal && window.lcShowFeedbackModal) {
+      window.lcShowFeedbackModal({
+        ok: Boolean(data.apakah_benar),
+        title: data.apakah_benar ? 'Hebat!' : 'Sedikit lagi!',
+        message: data.feedback,
+        stars: data.bintang_didapat,
+        exampleText: currentSpeakText,
+        onContinue: () => loadRound(),
+        onRetry: () => {
+          if (currentGame === 'susun_kata') loadRound();
+        }
+      });
+    }
+  }
+
+  function renderSlots(targetLength) {
+    slotsEl.innerHTML = '';
+    slotsEl.style.display = 'flex';
+    for (let i = 0; i < targetLength; i++) {
+      const box = document.createElement('div');
+      box.className = 'game-slot-box' + (assembledWord[i] ? ' is-filled' : '');
+      box.textContent = assembledWord[i] || '';
+      slotsEl.appendChild(box);
     }
   }
 
   function loadRound() {
     optsEl.innerHTML = '';
-    previewEl.textContent = '';
+    optsEl.className = 'game-options';
+    slotsEl.style.display = 'none';
+    slotsEl.innerHTML = '';
     assembledWord = '';
-    selectedPairLetter = null;
+    firstCard = null;
+    lockBoard = false;
     matchedPairs = 0;
+    updateHud();
 
     const pool = shuffle(materials);
     currentItem = pool[0];
     if (!currentItem) return;
 
     if (currentGame === 'tangkap_huruf') {
-      promptEl.textContent = `🎯 Tangkap huruf "${currentItem.huruf}"!`;
-      subEl.textContent = `Seperti kata "${currentItem.teks_materi}"`;
+      promptEl.textContent = 'Dengar lalu Tangkap Huruf:';
+      subEl.textContent = `Huruf "${currentItem.huruf}" seperti pada kata "${currentItem.teks_materi}"`;
+      speakBtn.textContent = '🔊 Dengar';
       currentSpeakText = `Tangkap huruf ${currentItem.huruf}, seperti ${currentItem.teks_materi}`;
-      const choices = shuffle([currentItem, ...pool.slice(1, 5)]);
+      optsEl.className = 'game-bubbles-2x2';
+      const choices = shuffle([currentItem, ...pool.slice(1, 4)]);
       choices.forEach((c) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'game-opt-btn';
+        b.className = 'game-bubble-tile';
         b.textContent = c.huruf;
         b.onclick = async () => {
           const ok = c.huruf === currentItem.huruf;
-          await saveResult(currentItem.huruf, c.huruf, ok);
-          if (ok) setTimeout(loadRound, 700);
+          b.classList.add(ok ? 'is-ok' : 'is-wrong');
+          await saveResult(currentItem.huruf, c.huruf, ok, true);
         };
         optsEl.appendChild(b);
       });
     } else if (currentGame === 'susun_kata') {
       const target = currentItem.teks_materi.toUpperCase();
-      promptEl.textContent = `🧩 Susun kata: "${currentItem.cara_baca || currentItem.teks_materi}"`;
-      subEl.textContent = currentItem.contoh_kalimat || 'Ketuk huruf berurutan!';
+      promptEl.textContent = 'Susun huruf jadi kata yang kamu dengar!';
+      subEl.textContent = `Petunjuk suku kata: ${currentItem.cara_baca || currentItem.teks_materi}`;
+      speakBtn.textContent = '🔊 Dengar kata';
       currentSpeakText = `Susun kata ${currentItem.teks_materi}`;
+      renderSlots(target.length);
+
       const chars = shuffle(target.split(''));
       chars.forEach((ch) => {
         const b = document.createElement('button');
@@ -150,77 +214,90 @@
         b.textContent = ch;
         b.onclick = async () => {
           assembledWord += ch;
-          previewEl.textContent = assembledWord;
+          renderSlots(target.length);
           b.disabled = true;
-          b.style.opacity = '0.45';
+          b.style.opacity = '0.4';
           if (assembledWord.length === target.length) {
             const ok = assembledWord === target;
-            await saveResult(target, assembledWord, ok);
-            setTimeout(loadRound, 900);
+            await saveResult(target, assembledWord, ok, true);
           }
         };
         optsEl.appendChild(b);
       });
     } else if (currentGame === 'pasangkan') {
       const items = pool.slice(0, 3);
-      promptEl.textContent = '🃏 Pasangkan Huruf dengan Katanya!';
-      subEl.textContent = 'Pilih huruf dulu, lalu pilih kata yang cocok.';
-      currentSpeakText = 'Pasangkan huruf dengan kata yang cocok';
-      const letters = shuffle(items);
-      const words = shuffle(items);
-      letters.forEach((item) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'game-opt-btn';
-        b.textContent = item.huruf;
-        b.dataset.pair = item.huruf;
-        b.onclick = () => {
-          document.querySelectorAll('.game-opt-btn.is-selected').forEach((x) => x.classList.remove('is-selected'));
-          b.classList.add('is-selected');
-          selectedPairLetter = b;
-        };
-        optsEl.appendChild(b);
-      });
-      words.forEach((item) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'game-opt-btn';
-        b.style.fontSize = '1.15rem';
-        b.textContent = item.teks_materi;
-        b.onclick = async () => {
-          if (!selectedPairLetter) return;
-          const ok = selectedPairLetter.dataset.pair === item.huruf;
-          if (ok) {
-            selectedPairLetter.classList.remove('is-selected');
-            selectedPairLetter.classList.add('is-matched');
-            b.classList.add('is-matched');
-            selectedPairLetter = null;
+      promptEl.textContent = 'Pasangkan Kartu Huruf & Kata!';
+      subEl.textContent = 'Buka dua kartu yang cocok untuk mendapatkan bintang.';
+      speakBtn.textContent = '🔊 Dengar Petunjuk';
+      currentSpeakText = 'Buka kartu lalu pasangkan huruf dengan kata yang cocok';
+      optsEl.className = 'game-flip-grid';
+
+      const deck = shuffle([
+        ...items.map((x) => ({ pair: x.huruf, display: x.huruf, kind: 'letter' })),
+        ...items.map((x) => ({ pair: x.huruf, display: x.teks_materi, kind: 'word' })),
+      ]);
+
+      deck.forEach((cardData) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'game-flip-card';
+        card.textContent = '?';
+        card.dataset.pair = cardData.pair;
+        card.dataset.display = cardData.display;
+        card.dataset.kind = cardData.kind;
+
+        card.onclick = async () => {
+          if (lockBoard || card.classList.contains('is-matched') || card === firstCard) return;
+
+          card.classList.add('is-open');
+          card.textContent = cardData.display;
+
+          if (!firstCard) {
+            firstCard = card;
+            return;
+          }
+
+          const isMatch = firstCard.dataset.pair === card.dataset.pair && firstCard.dataset.kind !== card.dataset.kind;
+          if (isMatch) {
+            firstCard.classList.add('is-matched');
+            card.classList.add('is-matched');
+            firstCard = null;
             matchedPairs++;
             if (matchedPairs === items.length) {
-              await saveResult(items.map((x) => x.huruf).join(','), 'cocok', true);
-              setTimeout(loadRound, 800);
+              await saveResult(items.map((x) => x.huruf).join(','), 'cocok', true, true);
             }
           } else {
-            await saveResult(item.huruf, selectedPairLetter.dataset.pair, false);
+            lockBoard = true;
+            const prev = firstCard;
+            firstCard = null;
+            setTimeout(() => {
+              prev.classList.remove('is-open');
+              prev.textContent = '?';
+              card.classList.remove('is-open');
+              card.textContent = '?';
+              lockBoard = false;
+            }, 650);
           }
         };
-        optsEl.appendChild(b);
+        optsEl.appendChild(card);
       });
     } else {
       const masked = '_' + currentItem.teks_materi.slice(1);
-      promptEl.textContent = `🔤 Tebak huruf awal: "${masked}"`;
+      promptEl.textContent = `Tebak huruf awal: “${masked}”`;
       subEl.textContent = currentItem.contoh_kalimat || 'Pilih huruf pertamanya!';
+      speakBtn.textContent = '🔊 Dengar Soal';
       currentSpeakText = `Huruf awal dari kata ${currentItem.teks_materi}`;
+      optsEl.className = 'game-bubbles-2x2';
       const choices = shuffle([currentItem, ...pool.slice(1, 4)]);
       choices.forEach((c) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'game-opt-btn';
+        b.className = 'game-bubble-tile';
         b.textContent = c.huruf;
         b.onclick = async () => {
           const ok = c.huruf === currentItem.huruf;
-          await saveResult(currentItem.teks_materi, c.huruf, ok);
-          if (ok) setTimeout(loadRound, 700);
+          b.classList.add(ok ? 'is-ok' : 'is-wrong');
+          await saveResult(currentItem.teks_materi, c.huruf, ok, true);
         };
         optsEl.appendChild(b);
       });
@@ -235,7 +312,7 @@
     });
   });
 
-  document.getElementById('game-speak-btn').addEventListener('click', () => speak(currentSpeakText));
+  speakBtn.addEventListener('click', () => speak(currentSpeakText));
   document.getElementById('game-next-btn').addEventListener('click', loadRound);
 
   loadRound();

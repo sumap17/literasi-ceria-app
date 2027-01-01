@@ -22,20 +22,22 @@
   </div>
 
   <section class="crud-grid">
-    <div class="lc-card">
+    <div class="lc-card lc-card--warm">
       <h2 style="font-size: 1.35rem; margin-bottom: 14px;">🔊 Suara &amp; Tampilan Belajar</h2>
 
       <div class="settings-row">
         <div>
-          <div style="font-weight: 800;">Suara Bacaan Otomatis (TTS)</div>
+          <div style="font-weight: 800;">🔊 Suara Bacaan Otomatis (TTS)</div>
           <div style="font-size: 0.84rem; color: var(--ink-muted);">Aktifkan audio pengucapan huruf &amp; kata bahasa Indonesia.</div>
         </div>
-        <button type="button" id="toggle-audio-btn" class="lc-btn lc-btn-teal lc-btn-sm">Aktif</button>
+        <button type="button" id="toggle-audio-btn" class="lc-switch is-on" role="switch" aria-checked="true" aria-label="Suara Bacaan Otomatis">
+          <span class="lc-switch-knob"></span>
+        </button>
       </div>
 
       <div class="settings-row">
         <div>
-          <div style="font-weight: 800;">Kecepatan Suara Bacaan</div>
+          <div style="font-weight: 800;">🗣️ Kecepatan Suara Bacaan</div>
           <div style="font-size: 0.84rem; color: var(--ink-muted);">Pilih pelan untuk Kelas 1–2 atau normal untuk Kelas 3–6.</div>
         </div>
         <div style="display: flex; gap: 6px;">
@@ -46,22 +48,32 @@
 
       <div class="settings-row">
         <div>
-          <div style="font-weight: 800;">Ukuran Huruf Besar</div>
+          <div style="font-weight: 800;">🔤 Ukuran Huruf Besar</div>
           <div style="font-size: 0.84rem; color: var(--ink-muted);">Memperbesar tulisan agar lebih mudah dibaca siswa SD.</div>
         </div>
-        <button type="button" id="toggle-text-btn" class="lc-btn lc-btn-outline lc-btn-sm">Normal</button>
+        <button type="button" id="toggle-text-btn" class="lc-switch" role="switch" aria-checked="false" aria-label="Ukuran Huruf Besar">
+          <span class="lc-switch-knob"></span>
+        </button>
+      </div>
+
+      <div class="settings-row">
+        <div>
+          <div style="font-weight: 800;">🌐 Bahasa</div>
+          <div style="font-size: 0.84rem; color: var(--ink-muted);">Bahasa pengantar materi &amp; audio.</div>
+        </div>
+        <span style="font-weight: 800; color: var(--teal-deep);">Indonesia</span>
       </div>
 
       <div class="settings-row" style="border-bottom: none; padding-bottom: 0;">
         <div>
-          <div style="font-weight: 800;">Uji Suara &amp; Notifikasi Browser</div>
-          <div style="font-size: 0.84rem; color: var(--ink-muted);">FCM Web Push siap di tabel <code>notifikasi</code> (butuh konfigurasi Firebase).</div>
+          <div style="font-weight: 800;">🔔 Uji Suara Bacaan</div>
+          <div style="font-size: 0.84rem; color: var(--ink-muted);">Cek apakah suara perangkat sudah terdengar jelas.</div>
         </div>
         <button type="button" id="test-voice-btn" class="lc-btn lc-btn-yellow lc-btn-sm">🔊 Tes Suara</button>
       </div>
     </div>
 
-    <div class="lc-card">
+    <div class="lc-card lc-card--warm">
       <h2 style="font-size: 1.35rem; margin-bottom: 14px;">🏫 Informasi Sekolah &amp; Sistem</h2>
       <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.92rem;">
         <div><strong>Sekolah:</strong> {{ $sekolah?->nama_sekolah ?? 'SDN 1 Harapan Bangsa' }}</div>
@@ -78,7 +90,7 @@
     </div>
   </section>
 
-  <section class="lc-card">
+  <section class="lc-card lc-card--warm">
     <h2 style="font-size: 1.35rem; margin-bottom: 8px;">👨‍👩‍👧 Tautan Akses Orang Tua (View-Only)</h2>
     <p style="color: var(--ink-muted); font-size: 0.9rem; margin-bottom: 14px;">
       Bagikan tautan berikut ke orang tua agar dapat memantau bintang, hari beruntun, huruf dikuasai, dan tugas anak tanpa hak ubah data.
@@ -118,11 +130,11 @@
 
   function renderSettingsUi() {
     const p = window.lcPrefs ? window.lcPrefs.get() : { audioEnabled: true, speechRate: 0.88, largeText: false };
-    audioBtn.textContent = p.audioEnabled ? '✓ Aktif' : 'Mati';
-    audioBtn.className = 'lc-btn lc-btn-sm ' + (p.audioEnabled ? 'lc-btn-teal' : 'lc-btn-outline');
+    audioBtn.classList.toggle('is-on', Boolean(p.audioEnabled));
+    audioBtn.setAttribute('aria-checked', p.audioEnabled ? 'true' : 'false');
 
-    textBtn.textContent = p.largeText ? '✓ Besar' : 'Normal';
-    textBtn.className = 'lc-btn lc-btn-sm ' + (p.largeText ? 'lc-btn-teal' : 'lc-btn-outline');
+    textBtn.classList.toggle('is-on', Boolean(p.largeText));
+    textBtn.setAttribute('aria-checked', p.largeText ? 'true' : 'false');
 
     speedBtns.forEach((b) => {
       const active = Math.abs(Number(b.dataset.rate) - Number(p.speechRate)) < 0.05;

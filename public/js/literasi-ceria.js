@@ -41,11 +41,78 @@
     return true;
   }
 
+  function lcShowFeedbackModal({ ok, title, message, subtext, stars, exampleText, onContinue, onRetry }) {
+    const modal = document.getElementById('lc-feedback-modal');
+    if (!modal) return;
+
+    const iconEl = document.getElementById('lc-fm-icon');
+    const titleEl = document.getElementById('lc-fm-title');
+    const msgEl = document.getElementById('lc-fm-msg');
+    const subEl = document.getElementById('lc-fm-sub');
+    const starsEl = document.getElementById('lc-fm-stars');
+    const primaryBtn = document.getElementById('lc-fm-primary');
+    const secondaryBtn = document.getElementById('lc-fm-secondary');
+
+    modal.classList.remove('is-ok', 'is-retry');
+    modal.classList.add('is-open', ok ? 'is-ok' : 'is-retry');
+    modal.setAttribute('aria-hidden', 'false');
+
+    iconEl.textContent = ok ? '🌟' : '🤔';
+    titleEl.textContent = title || (ok ? 'Hebat!' : 'Sedikit lagi!');
+    msgEl.textContent = message || '';
+    subEl.textContent = subtext || '';
+    subEl.style.display = subtext ? 'block' : 'none';
+
+    if (ok) {
+      starsEl.innerHTML = '<div class="lc-fm-stars-row">★★★</div><div class="lc-fm-stars-cap">+' + (stars ?? 1) + ' bintang</div>';
+      starsEl.style.display = 'block';
+      primaryBtn.textContent = 'Lanjut';
+      primaryBtn.className = 'lc-fm-btn lc-fm-btn--green';
+      secondaryBtn.style.display = 'none';
+    } else {
+      starsEl.style.display = 'none';
+      primaryBtn.textContent = 'Coba lagi';
+      primaryBtn.className = 'lc-fm-btn lc-fm-btn--navy';
+      if (exampleText) {
+        secondaryBtn.style.display = 'inline-flex';
+        secondaryBtn.onclick = () => lcSpeak(exampleText);
+      } else {
+        secondaryBtn.style.display = 'none';
+      }
+    }
+
+    const closeModal = () => {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+    };
+
+    primaryBtn.onclick = () => {
+      closeModal();
+      if (ok && typeof onContinue === 'function') onContinue();
+      if (!ok && typeof onRetry === 'function') onRetry();
+    };
+
+    modal.onclick = (e) => {
+      if (e.target === modal) closeModal();
+    };
+  }
+
   window.lcPrefs = { get: getPrefs, save: savePrefs, apply: applyPrefs };
   window.lcSpeak = lcSpeak;
+  window.lcShowFeedbackModal = lcShowFeedbackModal;
 
   document.addEventListener('DOMContentLoaded', () => {
     applyPrefs(getPrefs());
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('lc-feedback-modal');
+        if (modal && modal.classList.contains('is-open')) {
+          modal.classList.remove('is-open');
+          modal.setAttribute('aria-hidden', 'true');
+        }
+      }
+    });
 
     document.querySelectorAll('[data-copy-text]').forEach((btn) => {
       btn.addEventListener('click', async () => {

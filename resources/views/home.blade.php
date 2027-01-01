@@ -32,7 +32,7 @@
       <p>
         {{ $selectedGrade ? 'Kelas ' . $selectedGrade : 'SD Kelas 1–6' }}
         · 🔥 {{ $progress['streak_days'] }} hari
-        · {{ $materialsCount }} materi siap
+        · {{ $sekolah?->nama_sekolah ?? 'SDN 1 Harapan Bangsa' }}
       </p>
     </div>
     <div class="lc-top-status">

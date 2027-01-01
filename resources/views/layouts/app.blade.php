@@ -86,6 +86,22 @@
     </div>
   @endif
 
+  <div id="lc-feedback-modal" class="lc-fm-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="lc-fm-card">
+      <div id="lc-fm-icon" class="lc-fm-icon">🌟</div>
+      <h2 id="lc-fm-title" class="lc-fm-title">Hebat!</h2>
+      <div class="lc-fm-hint">
+        <p id="lc-fm-msg"></p>
+        <p id="lc-fm-sub" class="lc-fm-sub"></p>
+      </div>
+      <div id="lc-fm-stars" class="lc-fm-stars"></div>
+      <div class="lc-fm-actions">
+        <button type="button" id="lc-fm-primary" class="lc-fm-btn lc-fm-btn--green">Lanjut</button>
+        <button type="button" id="lc-fm-secondary" class="lc-fm-btn lc-fm-btn--outline">🔊 Dengar contoh</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/js/literasi-ceria.js?v={{ filemtime(public_path('js/literasi-ceria.js')) }}"></script>
   @stack('scripts')
 </body>
